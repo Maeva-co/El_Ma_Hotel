@@ -1,6 +1,9 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\FrontendController;
+use app\controllers\HomeController;
+use app\controllers\RoomController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -14,13 +17,55 @@ use app\controllers\AuthController;
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function (Router $router) use ($app) {
 
-	$router->get('/', function () use ($app) {
-		$app->redirect('/login');
-	});
+	$router->get('/', [ HomeController::class, 'index' ]);
+	$router->get('/app', [ FrontendController::class, 'dashboard' ]);
+	$router->get('/chambres', [ RoomController::class, 'catalogue' ]);
+	$router->get('/chambres/@id:[0-9]+', [ RoomController::class, 'show' ]);
+	$router->get('/connexion', [ AuthController::class, 'loginPage' ]);
+	$router->get('/inscription', [ AuthController::class, 'registerPage' ]);
+	$router->post('/connexion', [ AuthController::class, 'login' ]);
+	$router->post('/connexion-demo', [ AuthController::class, 'demoLogin' ]);
+	$router->post('/inscription', [ AuthController::class, 'register' ]);
+	$router->post('/deconnexion', [ AuthController::class, 'logout' ]);
+	$router->post('/mot-de-passe-oublie', [ FrontendController::class, 'forgotPassword' ]);
+	$router->post('/nouveau-mot-de-passe', [ FrontendController::class, 'resetPassword' ]);
 
-	// $router->get('/hello-world/@name', function ($name) {
-	// 	echo '<h1>Hello world! Oh hey ' . $name . '!</h1>';
-	// });
+	$publicPages = [
+		'/mot-de-passe-oublie' => [ 'mot-de-passe-oublie', 'authentification/mot-de-passe-oublie' ],
+		'/nouveau-mot-de-passe' => [ 'nouveau-mot-de-passe', 'authentification/nouveau-mot-de-passe' ],
+		'/verification-email' => [ 'verification-email', 'authentification/verification-email' ]
+	];
+	foreach ($publicPages as $path => $route) {
+		$router->get($path, function() use ($app, $route) {
+			(new FrontendController($app))->publicPage($route[0], $route[1]);
+		});
+	}
+
+	$applicationPages = [
+		'/app/tableau-de-bord' => [ 'tableau-de-bord', [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ], 'tableau-de-bord/index' ],
+		'/app/reservations' => [ 'reservations', [ 'Utilisateur', 'Gestionnaire' ], 'reservations/liste' ],
+		'/app/nouvelle-reservation' => [ 'nouvelle-reservation', [ 'Utilisateur', 'Gestionnaire' ], 'reservations/nouvelle' ],
+		'/app/chambres' => [ 'chambres', [ 'Utilisateur', 'Gestionnaire' ], 'chambres/liste' ],
+		'/app/types-de-chambre' => [ 'types-de-chambre', [ 'Gestionnaire' ], 'types-de-chambre/index' ],
+		'/app/etages' => [ 'etages', [ 'Gestionnaire' ], 'etages/index' ],
+		'/app/statuts' => [ 'statuts', [ 'Gestionnaire' ], 'statuts/index' ],
+		'/app/mobilier' => [ 'mobilier', [ 'Gestionnaire' ], 'mobilier/index' ],
+		'/app/utilisateurs' => [ 'utilisateurs', [ 'Administrateur' ], 'utilisateurs/liste' ],
+		'/app/roles-et-droits' => [ 'roles-et-droits', [ 'Administrateur' ], 'roles-et-droits/index' ],
+		'/app/mon-profil' => [ 'mon-profil', [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ], 'profil/index' ]
+	];
+	$routeAccess = [];
+	foreach ($applicationPages as $route) {
+		$routeAccess[$route[0]] = $route[1];
+	}
+	foreach ($applicationPages as $path => $route) {
+		$router->get($path, function() use ($app, $route, $routeAccess) {
+			(new FrontendController($app))->application($route[0], $route[2], $routeAccess);
+		});
+	}
+	$router->get('/hello-world/@name', function($name) {
+		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';
+	});
 
 	// $router->group('/api', function () use ($router) {
 	// 	$router->get('/users', [ApiExampleController::class, 'getUsers']);
@@ -28,14 +73,9 @@ $router->group('', function (Router $router) use ($app) {
 	// 	$router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
 	// });
 
-	// $router->get('/phpinfo', function () {
-	// 	phpinfo();
-	// });
-
-	// Authentification
-	$router->get('/login', [AuthController::class, 'loginPage']);
-	$router->post('/login', [AuthController::class, 'login']);
-	$router->post('/logout', [AuthController::class, 'logout']);
-	$router->get('/register', [AuthController::class, 'registerPage']);
-	$router->post('/register', [AuthController::class, 'register']);
-}, [SecurityHeadersMiddleware::class]);
+	$router->get('/phpinfo', function () {
+		phpinfo();
+	});	
+	$router->get('/@page', [ FrontendController::class, 'publicPage' ]);
+	
+}, [ SecurityHeadersMiddleware::class ]);

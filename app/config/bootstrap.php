@@ -1,8 +1,4 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 /*
  * This is the file called bootstrap who's job is to make sure that all the
  * required services, plugins, connections, etc. are loaded and ready to go
@@ -10,9 +6,16 @@ if (session_status() === PHP_SESSION_NONE) {
  */
 $ds = DIRECTORY_SEPARATOR;
 require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php');
-if(file_exists(__DIR__. $ds . 'config.php') === false) {
-	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
-}
+
+session_name('el_ma_hotel_session');
+session_set_cookie_params([
+	'lifetime' => 0,
+	'path' => '/',
+	'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+	'httponly' => true,
+	'samesite' => 'Lax'
+]);
+session_start();
 
 // It is better practice to not use static methods for everything. It makes your
 // app much more difficult to unit test easily.
@@ -24,7 +27,8 @@ $app = Flight::app();
  * P.S. When you require a php file and that file returns an array, the array
  * will be returned by the require statement where you can assign it to a var.
  */
-$config = require('config.php');
+$configFile = file_exists(__DIR__ . $ds . 'config.php') ? 'config.php' : 'config_sample.php';
+$config = require(__DIR__ . $ds . $configFile);
 
 /*
  * Load the services file.

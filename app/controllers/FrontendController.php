@@ -1,0 +1,230 @@
+<?php
+
+namespace app\controllers;
+
+class FrontendController extends BaseController {
+
+	public function publicPage($page, $view = 'erreurs/introuvable') {
+		$this->renderPublicPage($page, $view);
+	}
+
+	public function login() {
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/connexion');
+			return;
+		}
+
+		$email = strtolower(trim($this->postValue('email')));
+		$password = $this->postValue('password');
+		$statement = $this->app->db()->prepare(
+			'SELECT user.id, user.username, user.email, user.password, role.label AS role
+			FROM user
+			INNER JOIN role ON role.id = user.role_id
+			WHERE LOWER(user.email) = ?
+			LIMIT 1'
+		);
+		$statement->execute([ $email ]);
+		$user = $statement->fetch(\PDO::FETCH_ASSOC);
+
+		if ($user === false || !password_verify($password, $user['password'])) {
+			$this->setFlash('danger', 'Adresse e-mail ou mot de passe invalide.');
+			$this->app->redirect('/connexion');
+			return;
+		}
+
+		$this->establishSession($user);
+		$this->redirectForRole($user['role']);
+	}
+
+	public function demoLogin() {
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/connexion');
+			return;
+		}
+
+		$role = $this->postValue('role');
+		$demoRoles = [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ];
+		if (!in_array($role, $demoRoles, true)) {
+			$this->setFlash('danger', 'Ce rôle de démonstration n’est pas valide.');
+			$this->app->redirect('/connexion');
+			return;
+		}
+
+		$statement = $this->app->db()->prepare(
+			'SELECT user.id, user.username, user.email, role.label AS role
+			FROM user
+			INNER JOIN role ON role.id = user.role_id
+			WHERE role.label = ?
+			ORDER BY user.id
+			LIMIT 1'
+		);
+		$statement->execute([ $role ]);
+		$user = $statement->fetch(\PDO::FETCH_ASSOC);
+
+		if ($user === false) {
+			$this->setFlash('danger', 'Aucun compte de démonstration n’est disponible pour ce rôle.');
+			$this->app->redirect('/connexion');
+			return;
+		}
+
+		$this->establishSession($user);
+		$this->redirectForRole($user['role']);
+	}
+
+	public function register() {
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/inscription');
+			return;
+		}
+
+		$username = trim($this->postValue('username'));
+		$email = strtolower(trim($this->postValue('email')));
+		$password = $this->postValue('password');
+		$passwordConfirm = $this->postValue('password_confirm');
+
+		if ($username === '' || strlen($username) > 255 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			$this->setFlash('danger', 'Vérifiez votre nom d’utilisateur et votre adresse e-mail.');
+			$this->app->redirect('/inscription');
+			return;
+		}
+		if (strlen($password) < 8) {
+			$this->setFlash('danger', 'Le mot de passe doit contenir au moins 8 caractères.');
+			$this->app->redirect('/inscription');
+			return;
+		}
+		if ($password !== $passwordConfirm) {
+			$this->setFlash('danger', 'Les mots de passe ne correspondent pas.');
+			$this->app->redirect('/inscription');
+			return;
+		}
+
+		$duplicate = $this->app->db()->prepare(
+			'SELECT id FROM user
+			WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)
+			LIMIT 1'
+		);
+		$duplicate->execute([ $username, $email ]);
+		if ($duplicate->fetch(\PDO::FETCH_ASSOC) !== false) {
+			$this->setFlash('danger', 'Ce nom d’utilisateur ou cette adresse e-mail est déjà utilisé.');
+			$this->app->redirect('/inscription');
+			return;
+		}
+
+		$roleStatement = $this->app->db()->prepare('SELECT id FROM role WHERE label = ? LIMIT 1');
+		$roleStatement->execute([ 'Visiteur' ]);
+		$visitorRoleId = $roleStatement->fetchColumn();
+		if ($visitorRoleId === false) {
+			throw new \RuntimeException('Le rôle Visiteur est absent. Exécutez les scripts SQL de la base.');
+		}
+
+		$insert = $this->app->db()->prepare(
+			'INSERT INTO user (role_id, username, email, password) VALUES (?, ?, ?, ?)'
+		);
+		$insert->execute([
+			$visitorRoleId,
+			$username,
+			$email,
+			password_hash($password, PASSWORD_DEFAULT)
+		]);
+
+		$this->establishSession([
+			'id' => $this->app->db()->lastInsertId(),
+			'username' => $username,
+			'email' => $email,
+			'role' => 'Visiteur'
+		]);
+		$this->setFlash('success', 'Votre compte Visiteur a été créé.');
+		$this->app->redirect('/');
+	}
+
+	public function logout() {
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/');
+			return;
+		}
+
+		$_SESSION = [];
+		$cookie = session_get_cookie_params();
+		setcookie(session_name(), '', time() - 42000, $cookie['path'], $cookie['domain'], $cookie['secure'], $cookie['httponly']);
+		session_destroy();
+		$this->app->redirect('/');
+	}
+
+	public function forgotPassword() {
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+		} else {
+			$this->setFlash('info', 'L’envoi de courriels n’est pas configuré : aucun lien de réinitialisation n’a été envoyé.');
+		}
+		$this->app->redirect('/mot-de-passe-oublie');
+	}
+
+	public function resetPassword() {
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+		} else {
+			$this->setFlash('danger', 'Aucun lien de réinitialisation valide n’a été fourni.');
+		}
+		$this->app->redirect('/nouveau-mot-de-passe');
+	}
+
+	public function dashboard() {
+		$this->app->redirect('/app/tableau-de-bord');
+	}
+
+	public function application($page, $view, array $routeAccess) {
+		$user = $_SESSION['hotel_user'] ?? null;
+		if (!is_array($user)) {
+			$this->app->redirect('/connexion');
+			return;
+		}
+		if (!in_array($user['role'] ?? '', $routeAccess[$page] ?? [], true)) {
+			$this->app->response()->status(403);
+			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
+			return;
+		}
+
+		$this->renderPage($page, true, $view, $routeAccess, [
+			'authUser' => $user,
+			'csrfToken' => $this->csrfToken()
+		]);
+	}
+
+	private function hasValidCsrfToken() {
+		$submitted = $this->postValue('csrf_token');
+		return isset($_SESSION['hotel_csrf'])
+			&& $submitted !== ''
+			&& hash_equals($_SESSION['hotel_csrf'], $submitted);
+	}
+
+	private function postValue($key) {
+		return isset($_POST[$key]) && is_string($_POST[$key]) ? $_POST[$key] : '';
+	}
+
+	private function establishSession(array $user) {
+		session_regenerate_id(true);
+		$_SESSION['hotel_csrf'] = bin2hex(random_bytes(32));
+		$_SESSION['hotel_user'] = [
+			'id' => (int) $user['id'],
+			'username' => $user['username'],
+			'email' => $user['email'],
+			'role' => $user['role']
+		];
+	}
+
+	private function setFlash($type, $message) {
+		$_SESSION['hotel_flash'] = [
+			'type' => $type,
+			'message' => $message
+		];
+	}
+
+	private function redirectForRole($role) {
+		$this->app->redirect($role === 'Visiteur' ? '/' : '/app/tableau-de-bord');
+	}
+
+}

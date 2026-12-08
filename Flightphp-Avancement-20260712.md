@@ -26,12 +26,12 @@
 | 1 | Organisation du binôme | À faire | `Terminé` |
 | 2 | Environnement installé | À faire | `Terminé` |
 | 3 | Premier « Hello » avec Flight | À faire | `Terminé` |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire | `En cours` |
+| 5 | Modèle de données et base SQLite | À faire | `En cours` |
+| 6 | Première entité de bout en bout (clients) | À faire | `En cours` |
+| 7 | Authentification et rôles | À faire | `À faire` |
+| 8 | Maquettes et retours visuels | À faire | `En cours` |
+| 9 | Jalon de fin de séance | À faire | `À faire` |
 
 ---
 
@@ -42,9 +42,11 @@
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** 
+- Les deux : contexte, nom du projet et règles de travail
+- ETU004117 : initialisation du dépot Git
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Trouver un projet répondant à la fois aux critères et à nos goût, mais finalement on a trouvé "hotel".
 
 ---
 
@@ -55,7 +57,7 @@
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** Aucune vu qu'on a déjà l'environnement installé grâce aux anciens projets.
 
 ---
 
@@ -68,21 +70,33 @@
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+Dans le navigateur, l'user saisit une url. A ce moment là, une requête est envoyée que Flight va recevoir. Ensuite, il cherche la route correspondante et éxecute le code relié à celle-ci. Cette route retourne donc une réponse qui est transmise au navigateur à afficher.
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Consulter l'accueil et les types de chambres | oui | oui | oui | oui |
+| S'inscrire, réinitialiser son mot de passe | oui | non | non | non |
+| Se connecter | oui | non | non | non |
+| Se déconnecter, modifier son profil | non | oui | oui | oui |
+| Consulter les chambres et leur statut | non | oui | oui | non |
+| Changer le statut d'une chambre | non | oui | oui | non |
+| Consulter, créer, modifier une réservation | non | oui | oui | non |
+| Supprimer ou exporter des réservations | non | non | oui | non |
+| Ajouter, modifier, supprimer une chambre et son image | non | non | oui | non |
+| Gérer types, étages, statuts et mobilier | non | non | oui | non |
+| Consulter les statistiques d'activité | non | non | oui | non |
+| Gérer les comptes et attribuer les rôles | non | non | non | oui |
+| Consulter le tableau des droits | non | non | non | oui |
 
 **Pistes de recherche traitées :**
 
@@ -94,16 +108,37 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+**Entités :**
+- `role` : rôles des comptes (Utilisateur, Gestionnaire, Administrateur). Le Visiteur n'est pas enregistré, car il n'est pas connecté.
+- `user` : comptes, chacun lié à un rôle.
+- `room` : chambres, avec numéro, type, étage, statut et image.
+- `room_type`, `floor`, `room_status` : tables de référence des chambres.
+- `furniture` : catalogue du mobilier.
+- `room_furniture` : association entre chambres et mobilier (plusieurs à plusieurs).
+- `reservation` : réservation d'une chambre, saisie par un utilisateur. Le client (nom, téléphone) est enregistré directement dans la réservation.
+
+**Clés et contraintes :**
+- Chaque table a une clé primaire `id` auto-incrémentée.
+- Les relations sont assurées par des clés étrangères, et une table de liaison `room_furniture`.
+- `user.username`, `user.email` et `room.number` sont uniques.
+- Les champs essentiels sont `NOT NULL`.
+- `room.room_status_id` vaut 1 (Disponible) par défaut.
+- `reservation.date_end` est facultative (départ non encore connu).
+- Le mot de passe est stocké haché (`password_hash`).
+
+**Suppression :**
+- Pas de suppression logique : les suppressions sont définitives, pour garder un modèle simple.
+- Sans `ON DELETE CASCADE`, les clés étrangères empêchent de supprimer un élément encore utilisé (par exemple une chambre qui a des réservations).
+
 
 **Difficultés rencontrées :** …
 
@@ -113,13 +148,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 08/12/2026 | ETU004117 |
+| Pagination | [ ] | 08/12/2026 | ETU004117 |
+| Détail | [x] | 08/12/2026 | ETU004117 |
+| Page 404 pour un identifiant inexistant | [ ] | 08/12/2026 | ETU004117 |
+| Formulaire de création avec validation côté serveur | [ ] | 08/12/2026 | ETU004117 |
+| Modification | [ ] | 08/12/2026 | ETU004117 |
+| Suppression avec confirmation | [ ] | 08/12/2026 | ETU004117 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -131,11 +166,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [ ] | 08/12/2026 | ETU003895 |
+| Connexion avec mot de passe haché | [ ] | 08/12/2026 | ETU003895 |
+| Déconnexion | [ ] | 08/12/2026 | ETU003895 |
+| Protection des pages selon le rôle | [ ] | 08/12/2026 | ETU004117 |
+| Contrôle des droits sur chaque route | [ ] | 08/12/26 | ETU004117 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -145,12 +180,12 @@
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt (aucun fichier de maquette dédié pour l’instant)
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action (notifications/toasts et messages après formulaire)
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** Palette terracotta `#A8482A`, sidebar brun foncé `#33231E`, accent doré `#C9973F`, fond crème `#FAF6F0` et cartes blanches. Titres en Playfair Display, texte en Inter. Composants Bootstrap adaptés au responsive, cartes arrondies avec ombres légères, badges colorés pour les statuts et menu mobile.
 
 ---
 
