@@ -102,8 +102,27 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
-
+| Comment stocker un mot de passe en sécurité ?
+Session ou jeton : quelle différence ? | … | … |
+| Authentification et autorisation : quelle
+différence ? Où vérifier les droits ? | … | … |
+| Que désigne une route ? Comment traiter une
+adresse inexistante ? | … | … |
+| Pagination côté client ou côté serveur ?
+Comment trier et filtrer sans tout charger ? | … | … |
+| En quoi consiste le problème N+1 ? Comment
+réagir à un identifiant inexistant ? | … | … |
+| Où valider les données ? Comment éviter le
+double envoi ? | … | … |
+| Suppression logique ou définitive ? Que devient
+une donnée liée ? | … | … |
+| Quels indicateurs pour ce métier ? Quel
+graphique pour quelle donnée ? | … | … |
+| Quelles modifications demandent une
+vérification supplémentaire ? | … | … |
+| Quels états prévoir pour chaque écran ?
+Comment présenter une erreur sans détail
+technique ? | … | … |
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
@@ -149,11 +168,11 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Liste | [x] | 08/12/2026 | ETU004117 |
-| Pagination | [ ] | 08/12/2026 | ETU004117 |
+| Pagination | [x] | 08/12/2026 | ETU004117 |
 | Détail | [x] | 08/12/2026 | ETU004117 |
-| Page 404 pour un identifiant inexistant | [ ] | 08/12/2026 | ETU004117 |
+| Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | ETU004117 |
 | Formulaire de création avec validation côté serveur | [ ] | 08/12/2026 | ETU004117 |
-| Modification | [ ] | 08/12/2026 | ETU004117 |
+| Modification | [x] | 08/12/2026 | ETU004117 |
 | Suppression avec confirmation | [ ] | 08/12/2026 | ETU004117 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**

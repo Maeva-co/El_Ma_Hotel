@@ -81,7 +81,7 @@
 			reservations: [
 				{ id: 1, room_id: 1, client_name: "Amine El Fassi", client_number: "+212 6 12 34 56 78", user_id: 1, date_start: dateOffset(-2), date_end: dateOffset(1) },
 				{ id: 2, room_id: 3, client_name: "Camille Laurent", client_number: "+33 6 45 12 90 31", user_id: 4, date_start: dateOffset(0), date_end: dateOffset(3) },
-				{ id: 3, room_id: 5, client_name: "Yasmine Chraïbi", client_number: "+212 6 65 43 21 09", user_id: 2, date_start: dateOffset(-1), date_end: dateOffset(0) },
+				{ id: 3, room_id: 5, client_name: "Yasmine Chraïbi", client_number: "+212 6 65 43 21 09", user_id: 2, date_start: dateOffset(-1), dateEnd: dateOffset(0) },
 				{ id: 4, room_id: 9, client_name: "Hugo Martin", client_number: "+33 7 11 22 33 44", user_id: 4, date_start: dateOffset(-3), date_end: dateOffset(2) },
 				{ id: 5, room_id: 12, client_name: "Sara El Idrissi", client_number: "+212 6 77 88 99 10", user_id: 5, date_start: dateOffset(1), date_end: dateOffset(4) },
 				{ id: 6, room_id: 2, client_name: "Nabil Rahmani", client_number: "+212 6 24 68 13 57", user_id: 1, date_start: dateOffset(7), date_end: dateOffset(9) }
@@ -206,7 +206,8 @@
 		const nav = document.getElementById("sidebarNavigation");
 		if (!nav) return;
 		nav.innerHTML = roleMenu(role).map(function (item) {
-			return '<a class="sidebar-link ' + (currentPage === item.page ? "active" : "") + '" href="/app/' + item.page + '" data-page-link="' + item.page + '"><span class="nav-icon"><i class="bi ' + item.icon + '"></i></span><span>' + item.label + "</span></a>";
+			const href = item.page === "nouvelle-reservation" ? "/app/reservations/nouvelle" : "/app/" + item.page;
+			return '<a class="sidebar-link ' + (currentPage === item.page ? "active" : "") + '" href="' + href + '" data-page-link="' + item.page + '"><span class="nav-icon"><i class="bi ' + item.icon + '"></i></span><span>' + item.label + "</span></a>";
 		}).join("");
 		const profile = document.querySelector(".sidebar-profile");
 		if (profile) profile.classList.toggle("active", currentPage === "mon-profil");
@@ -312,7 +313,7 @@
 	function renderReservations() {
 		const manager = activeRole === "Gestionnaire";
 		const title = "Réservations";
-		const action = '<a class="btn btn-primary" href="/app/nouvelle-reservation"><i class="bi bi-plus-lg me-2"></i>Nouvelle réservation</a>';
+		const action = '<a class="btn btn-primary" href="/app/reservations/nouvelle"><i class="bi bi-plus-lg me-2"></i>Nouvelle réservation</a>';
 		setHeading(title, "Retrouvez et suivez les séjours de votre établissement.", action);
 		const lowerSearch = reservationSearch.toLocaleLowerCase("fr");
 		let items = data.reservations.filter(function (item) {
@@ -465,9 +466,11 @@
 			setHeading("Tableau de bord", "Bonjour " + auth.username + ", voici les informations de votre établissement.");
 			content.innerHTML = auth.role === "Utilisateur" ? dashboardForEmployee() : auth.role === "Gestionnaire" ? dashboardForManager() : dashboardForAdmin();
 		} else if (currentPage === "reservations") {
-			renderReservations();
+			setHeading("Réservations", "Retrouvez et suivez les séjours de votre établissement.", '<a class="btn btn-primary" href="/app/reservations/nouvelle"><i class="bi bi-plus-lg me-2"></i>Nouvelle réservation</a>');
+			return;
 		} else if (currentPage === "nouvelle-reservation") {
-			renderReservationForm(null);
+			setHeading("Nouvelle réservation", "Les champs marqués d’un astérisque sont obligatoires.");
+			return;
 		} else if (currentPage === "chambres") {
 			renderRooms();
 		} else if (["types-de-chambre", "etages", "statuts", "mobilier"].indexOf(currentPage) !== -1) {
@@ -733,7 +736,7 @@
 			renderReservations();
 		}
 		if (form.id === "reservationForm") {
-			event.preventDefault();
+			return;
 			const values = new FormData(form);
 			const start = values.get("date_start");
 			const end = values.get("date_end");
