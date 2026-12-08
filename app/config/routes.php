@@ -81,7 +81,7 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/nouvelle', [ ReservationController::class, 'store' ]);
 		$router->get('/@id:[0-9]+/modifier', [ ReservationController::class, 'editForm' ]);
 		$router->post('/@id:[0-9]+/modifier', [ ReservationController::class, 'update' ]);
-		$router->post('/@id:[0-9]+/annuler', [ ReservationController::class, 'delete' ]);
+		$router->post('/@id:[0-9]+/supprimer', [ ReservationController::class, 'delete' ]);
 	});
 
 	$router->get('/app/nouvelle-reservation', function() use ($app) {
