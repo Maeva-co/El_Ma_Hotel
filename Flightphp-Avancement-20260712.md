@@ -27,11 +27,11 @@
 | 2 | Environnement installé | À faire | `Terminé` |
 | 3 | Premier « Hello » avec Flight | À faire | `Terminé` |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | `En cours` |
-| 5 | Modèle de données et base SQLite | À faire | `En cours` |
-| 6 | Première entité de bout en bout (clients) | À faire | `En cours` |
-| 7 | Authentification et rôles | À faire | `À faire` |
-| 8 | Maquettes et retours visuels | À faire | `En cours` |
-| 9 | Jalon de fin de séance | À faire | `À faire` |
+| 5 | Modèle de données et base SQLite | À faire | `Terminé` |
+| 6 | Première entité de bout en bout (clients) | À faire | `Bloqué` |
+| 7 | Authentification et rôles | À faire | `Terminé` |
+| 8 | Maquettes et retours visuels | À faire | `Terminé` |
+| 9 | Jalon de fin de séance | À faire | `Terminé` |
 
 ---
 
@@ -102,27 +102,16 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| Comment stocker un mot de passe en sécurité ?
-Session ou jeton : quelle différence ? | … | … |
-| Authentification et autorisation : quelle
-différence ? Où vérifier les droits ? | … | … |
-| Que désigne une route ? Comment traiter une
-adresse inexistante ? | … | … |
-| Pagination côté client ou côté serveur ?
-Comment trier et filtrer sans tout charger ? | … | … |
-| En quoi consiste le problème N+1 ? Comment
-réagir à un identifiant inexistant ? | … | … |
-| Où valider les données ? Comment éviter le
-double envoi ? | … | … |
-| Suppression logique ou définitive ? Que devient
-une donnée liée ? | … | … |
-| Quels indicateurs pour ce métier ? Quel
-graphique pour quelle donnée ? | … | … |
-| Quelles modifications demandent une
-vérification supplémentaire ? | … | … |
-| Quels états prévoir pour chaque écran ?
-Comment présenter une erreur sans détail
-technique ? | … | … |
+| Comment stocker un mot de passe en sécurité ? Session ou jeton : quelle différence ? | Ne jamais stocker le mot de passe en clair : on stocke son hash, calculé avec un algorithme lent et un sel (Argon2id ou bcrypt).<br>Session : le serveur garde l'état de connexion, le navigateur ne garde qu'un identifiant (cookie).<br>Jeton (JWT) : l'état est dans un jeton signé que le client renvoie à chaque requête.<br>La session se révoque facilement, le jeton est plus pratique pour les API mais plus difficile à annuler. | https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html<br>https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html<br>https://jwt.io/introduction |
+| Authentification et autorisation : quelle différence ? Où vérifier les droits ? | L'authentification vérifie qui est l'utilisateur (identifiant + mot de passe).<br>L'autorisation vérifie ce qu'il a le droit de faire (lire, modifier, supprimer).<br>Les droits se vérifient toujours côté serveur, à chaque requête.<br>Cacher un bouton côté client ne protège pas : ce n'est que du confort visuel. | https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html<br>https://developer.mozilla.org/fr/docs/Web/HTTP/Authentication |
+| Que désigne une route ? Comment traiter une adresse inexistante ? | Une route relie une adresse (URL) et une méthode HTTP (GET, POST...) à un traitement du serveur.<br>Exemple : GET /produits affiche la liste des produits.<br>Si l'adresse n'existe pas, le serveur renvoie une erreur 404.<br>On affiche alors une page claire avec un lien de retour vers l'accueil. | https://developer.mozilla.org/fr/docs/Web/HTTP/Status/404 |
+| Pagination côté client ou côté serveur ? Comment trier et filtrer sans tout charger ? | Côté serveur dès que les données sont nombreuses : on ne charge qu'une page à la fois.<br>Le client envoie des paramètres : ?page=2&tri=nom&filtre=actif.<br>Le tri et le filtre sont faits par la base de données (SQL), pas par le navigateur.<br>Côté client, seulement pour une petite liste. | https://docs.stripe.com/api/pagination<br>https://use-the-index-luke.com/no-offset |
+| En quoi consiste le problème N+1 ? Comment réagir à un identifiant inexistant ? | N+1 : on fait 1 requête pour la liste, puis 1 requête de plus pour chaque élément (ses relations).<br>Cela ralentit fortement l'application.<br>Solution : charger les relations en une seule fois (jointure ou eager loading).<br>Identifiant inexistant : on renvoie une erreur 404, jamais un plantage (500). | https://docs.djangoproject.com/en/stable/ref/models/querysets/#select-related<br>https://laravel.com/docs/eloquent-relationships#eager-loading |
+| Où valider les données ? Comment éviter le double envoi ? | On valide côté client pour aider l'utilisateur, et toujours côté serveur car c'est lui qui fait foi.<br>Double envoi : désactiver le bouton après le premier clic.<br>Côté serveur : utiliser un jeton à usage unique ou rediriger après l'envoi (Post/Redirect/Get).<br>Pour les paiements, utiliser une clé d'idempotence. | https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html<br>https://en.wikipedia.org/wiki/Post/Redirect/Get<br>https://docs.stripe.com/api/idempotent_requests |
+| Suppression logique ou définitive ? Que devient une donnée liée ? | Suppression logique : on marque la ligne comme supprimée (champ deleted_at), on peut la restaurer.<br>Suppression définitive : la ligne est effacée pour de bon (utile pour le RGPD).<br>Donnée liée : CASCADE la supprime aussi, SET NULL vide le lien, RESTRICT bloque la suppression.<br>Le choix dépend de l'importance de l'historique. | https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK |
+| Quels indicateurs pour ce métier ? Quel graphique pour quelle donnée ? | Indicateurs : ceux qui mesurent l'activité (chiffre d'affaires, nombre de commandes, stock, taux de retour...).<br>Courbe : évolution dans le temps.<br>Barres : comparaison entre catégories.<br>Camembert : parts d'un total (peu de catégories).<br>Histogramme : répartition des valeurs. | https://www.data-to-viz.com/ |
+| Quelles modifications demandent une vérification supplémentaire ? | Les actions sensibles : changer le mot de passe, l'e-mail ou la double authentification.<br>Aussi : supprimer le compte, modifier des droits, valider un paiement.<br>On redemande alors le mot de passe actuel ou un code reçu (OTP).<br>Cela protège le compte si la session est volée ou laissée ouverte. | https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html |
+| Quels états prévoir pour chaque écran ? Comment présenter une erreur sans détail technique ? | États à prévoir : chargement, vide (aucune donnée), succès et erreur.<br>Message d'erreur simple, en langage courant : « Une erreur est survenue, veuillez réessayer ».<br>Proposer une action (bouton Réessayer).<br>Ne jamais afficher de code, de requête SQL ou de chemin de fichier : le détail va dans les journaux du serveur. | https://www.nngroup.com/articles/error-message-guidelines/<br>https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html |
 ---
 
 ## Étape 5 : Modèle de données et base SQLite
