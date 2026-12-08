@@ -26,7 +26,7 @@
 | 1 | Organisation du binôme | À faire | `Terminé` |
 | 2 | Environnement installé | À faire | `Terminé` |
 | 3 | Premier « Hello » avec Flight | À faire | `Terminé` |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire | `En cours` |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | … |
@@ -68,21 +68,33 @@
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+Dans le navigateur, l'user saisit une url. A ce moment là, une requête est envoyée que Flight va recevoir. Ensuite, il cherche la route correspondante et éxecute le code relié à celle-ci. Cette route retourne donc une réponse qui est transmise au navigateur à afficher.
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Consulter l'accueil et les types de chambres | oui | oui | oui | oui |
+| S'inscrire, réinitialiser son mot de passe | oui | non | non | non |
+| Se connecter | oui | non | non | non |
+| Se déconnecter, modifier son profil | non | oui | oui | oui |
+| Consulter les chambres et leur statut | non | oui | oui | non |
+| Changer le statut d'une chambre | non | oui | oui | non |
+| Consulter, créer, modifier une réservation | non | oui | oui | non |
+| Supprimer ou exporter des réservations | non | non | oui | non |
+| Ajouter, modifier, supprimer une chambre et son image | non | non | oui | non |
+| Gérer types, étages, statuts et mobilier | non | non | oui | non |
+| Consulter les statistiques d'activité | non | non | oui | non |
+| Gérer les comptes et attribuer les rôles | non | non | non | oui |
+| Consulter le tableau des droits | non | non | non | oui |
 
 **Pistes de recherche traitées :**
 
@@ -94,9 +106,9 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit
 - [ ] Fichier `seed.sql` avec des données de démonstration
 - [ ] Base SQLite créée à partir des scripts
 - [ ] Connexion PDO fonctionnelle
