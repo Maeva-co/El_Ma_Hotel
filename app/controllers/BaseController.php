@@ -17,11 +17,15 @@ abstract class BaseController {
 			\Tracy\Debugger::$showBar = false;
 		}
 
+		$flashMessage = $_SESSION['hotel_flash'] ?? null;
+		unset($_SESSION['hotel_flash']);
+
 		$this->app->render($isApp ? 'layouts/app' : 'layouts/public', [
 			'page' => $page,
 			'view' => $view,
 			'routeAccess' => $routeAccess,
-			'nonce' => $this->app->get('csp_nonce')
+			'nonce' => $this->app->get('csp_nonce'),
+			'flashMessage' => $flashMessage
 		] + $viewData);
 	}
 

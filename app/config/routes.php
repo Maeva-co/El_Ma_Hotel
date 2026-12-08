@@ -4,6 +4,7 @@ use app\controllers\ApiExampleController;
 use app\controllers\FrontendController;
 use app\controllers\HomeController;
 use app\controllers\RoomController;
+use app\controllers\ReservationController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -42,9 +43,6 @@ $router->group('', function(Router $router) use ($app) {
 
 	$applicationPages = [
 		'/app/tableau-de-bord' => [ 'tableau-de-bord', [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ], 'tableau-de-bord/index' ],
-		'/app/reservations' => [ 'reservations', [ 'Utilisateur', 'Gestionnaire' ], 'reservations/liste' ],
-		'/app/nouvelle-reservation' => [ 'nouvelle-reservation', [ 'Utilisateur', 'Gestionnaire' ], 'reservations/nouvelle' ],
-		'/app/chambres' => [ 'chambres', [ 'Utilisateur', 'Gestionnaire' ], 'chambres/liste' ],
 		'/app/types-de-chambre' => [ 'types-de-chambre', [ 'Gestionnaire' ], 'types-de-chambre/index' ],
 		'/app/etages' => [ 'etages', [ 'Gestionnaire' ], 'etages/index' ],
 		'/app/statuts' => [ 'statuts', [ 'Gestionnaire' ], 'statuts/index' ],
@@ -77,4 +75,17 @@ $router->group('', function(Router $router) use ($app) {
 	});	
 	$router->get('/@page', [ FrontendController::class, 'publicPage' ]);
 	
+	$router->group('/app/reservations', function(Router $router) use ($app) {
+		$router->get('', [ ReservationController::class, 'index' ]);
+		$router->get('/nouvelle', [ ReservationController::class, 'createForm' ]);
+		$router->post('/nouvelle', [ ReservationController::class, 'store' ]);
+		$router->get('/@id:[0-9]+/modifier', [ ReservationController::class, 'editForm' ]);
+		$router->post('/@id:[0-9]+/modifier', [ ReservationController::class, 'update' ]);
+		$router->post('/@id:[0-9]+/annuler', [ ReservationController::class, 'delete' ]);
+	});
+
+	$router->get('/app/nouvelle-reservation', function() use ($app) {
+		$app->redirect('/app/reservations/nouvelle');
+	});
+
 }, [ SecurityHeadersMiddleware::class ]);
