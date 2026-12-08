@@ -154,11 +154,18 @@ h1, h2, h3, h4, h5, .display-serif { font-family: "Playfair Display", Georgia, s
 
 /* Public pages */
 .public-header { background: #fff; border-bottom: 1px solid #f0e9e2; }
-.public-navbar { min-height: 76px; }
-.public-navbar .nav-link { color: #615750; font-size: 12px; margin: 0 12px; }
-.public-navbar .nav-link:hover { color: var(--terracotta); }
+.public-navbar { align-items: center; display: flex; justify-content: space-between; min-height: 76px; position: relative; }
+.public-menu { margin-left: auto; position: static; }
+.public-menu-toggle, .public-menu-button { display: none; }
+.public-menu-panel { align-items: center; display: flex; gap: 24px; }
+.public-menu .navbar-nav { align-items: center; display: flex; flex-direction: row; gap: 28px; left: 50%; margin: 0 !important; position: absolute; top: 50%; transform: translate(-50%, -50%); }
+.public-menu .nav-link { color: #615750; font-size: 12px; margin: 0; }
+.public-menu .nav-link:hover { color: var(--terracotta); }
+.public-menu .nav-link[aria-current="page"] { color: var(--terracotta); font-weight: 600; }
 .public-actions { align-items: center; display: flex; gap: 7px; }
-.hero { background: linear-gradient(90deg,rgba(35,25,20,.78),rgba(35,25,20,.32)), url("https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=2000&q=85") center 48%/cover; color: #fff; min-height: 500px; }
+.public-account-actions { align-items: center; display: flex; gap: 12px; }
+.public-account-name { color: #615750; font-size: 11px; font-weight: 600; }
+.hero { background: linear-gradient(90deg,rgba(35,25,20,.78),rgba(35,25,20,.32)), url("/assets/images/hotel-hero.jpg") center 48%/cover; color: #fff; min-height: 500px; }
 .hero-inner { align-items: center; display: flex; min-height: 500px; }
 .hero-copy { max-width: 570px; padding: 60px 0; }
 .eyebrow { color: #e0b667; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
@@ -170,10 +177,16 @@ h1, h2, h3, h4, h5, .display-serif { font-family: "Playfair Display", Georgia, s
 .public-section-heading h2 { font-size: 34px; margin: 12px 0; }
 .public-section-heading p { color: var(--muted); font-size: 12px; line-height: 1.8; }
 .stay-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); height: 100%; overflow: hidden; }
-.stay-card img { height: 210px; object-fit: cover; width: 100%; }
+.stay-card > img, .stay-card-image img { display: block; height: 210px; object-fit: cover; width: 100%; }
+.stay-card-image { display: block; overflow: hidden; }
+.stay-card-image img { transition: transform .25s ease; }
+.stay-card-image:hover img { transform: scale(1.035); }
 .stay-card-body { padding: 20px; }
 .stay-card-body h3 { font-size: 21px; margin-bottom: 9px; }
+.stay-title { color: inherit; text-decoration: none; }
+.stay-title:hover { color: var(--terracotta); }
 .stay-card-body p { color: var(--muted); font-size: 11px; line-height: 1.75; }
+.stay-card-body .stay-count { font-size: 10px; margin: 13px 0 0; }
 .stay-amenities { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; }
 .stay-amenities span { background: #f8f2ec; border-radius: 20px; color: #786b61; font-size: 9px; padding: 6px 9px; }
 .about-band { background: #f1e8dc; }
@@ -188,9 +201,15 @@ h1, h2, h3, h4, h5, .display-serif { font-family: "Playfair Display", Georgia, s
 .footer-contact span { font-size: 10px; }
 .footer-contact i { color: #ddb05d; margin-right: 6px; }
 .footer-inner small { border-top: 1px solid rgba(255,255,255,.12); color: #998a80; padding-top: 18px; width: 100%; }
-.public-page-title { background: linear-gradient(90deg,rgba(51,35,30,.88),rgba(51,35,30,.48)),url("https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1800&q=80") center/cover; color: #fff; padding: 75px 0; }
+.public-page-title { background: linear-gradient(90deg,rgba(51,35,30,.88),rgba(51,35,30,.48)),url("/assets/images/hotel-hero.jpg") center/cover; color: #fff; padding: 75px 0; }
 .public-page-title h1 { font-size: 42px; margin: 0 0 10px; }
 .public-page-title p { color: #e7dcd4; margin: 0; }
+.detail-back-link { color: #f3d9a8; display: inline-block; font-size: 11px; margin-bottom: 20px; text-decoration: none; }
+.detail-back-link:hover { color: #fff; }
+.room-detail-summary { align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); display: flex; flex-wrap: wrap; gap: 25px; justify-content: space-between; padding: 24px; }
+.room-detail-summary h2 { font-size: 24px; margin: 8px 0 0; }
+.room-detail-summary .stay-amenities { margin-top: 0; }
+.room-detail-heading { font-size: 28px; margin: 38px 0 20px; }
 .auth-section { align-items: center; background: linear-gradient(135deg,#f7efe5,#fbf8f3 60%,#f0e4d5); display: flex; justify-content: center; min-height: 640px; padding: 54px 18px; }
 .auth-card { background: #fff; border: 1px solid #eee6de; border-radius: 10px; box-shadow: 0 18px 55px rgba(58,39,29,.1); max-width: 450px; padding: 36px; width: 100%; }
 .auth-brand { justify-content: center; margin-bottom: 24px; }
@@ -203,6 +222,7 @@ h1, h2, h3, h4, h5, .display-serif { font-family: "Playfair Display", Georgia, s
 .demo-divider { align-items: center; color: #a0968f; display: flex; font-size: 9px; gap: 10px; margin: 19px 0 12px; }
 .demo-divider:before, .demo-divider:after { background: var(--line); content: ""; flex: 1; height: 1px; }
 .demo-buttons { display: grid; gap: 7px; }
+.demo-buttons form { display: contents; }
 .demo-buttons .btn { font-size: 10px; padding: 9px; }
 .verify-icon { align-items: center; background: #edf5ef; border-radius: 50%; color: var(--green); display: flex; font-size: 32px; height: 80px; justify-content: center; margin: 0 auto 18px; width: 80px; }
 .toast { border: 0; border-radius: 8px; box-shadow: var(--shadow); }
@@ -220,9 +240,16 @@ h1, h2, h3, h4, h5, .display-serif { font-family: "Playfair Display", Georgia, s
 	.sidebar-open .sidebar-scrim { display: block; }
 	.main-content, .sidebar-collapsed .main-content { margin-left: 0; padding: 30px 24px 44px; }
 	.room-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.public-navbar .navbar-collapse { background: #fff; padding: 12px 0 18px; }
-	.public-navbar .nav-link { margin: 0; padding: 10px 0; }
-	.public-actions { align-items: flex-start; flex-direction: column; }
+	.public-menu-toggle { display: block; height: 1px; opacity: 0; position: absolute; width: 1px; }
+	.public-menu-button { align-items: center; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); cursor: pointer; display: flex; font-size: 22px; height: 42px; justify-content: center; width: 44px; }
+	.public-menu-toggle:focus-visible + .public-menu-button { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+	.public-menu-panel { align-items: stretch; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); display: none; flex-direction: column; gap: 12px; padding: 16px; position: absolute; right: 0; top: calc(100% + 12px); width: min(84vw, 290px); z-index: 20; }
+	.public-menu-toggle:checked ~ .public-menu-panel { display: flex; }
+	.public-menu .navbar-nav { flex-direction: column; gap: 0; left: auto; position: static; top: auto; transform: none; }
+	.public-menu .nav-link { margin: 0; padding: 9px 0; }
+	.public-actions { align-items: stretch; flex-direction: column; }
+	.public-account-actions { align-items: stretch; flex-direction: column; }
+	.public-account-actions form, .public-account-actions .btn { width: 100%; }
 }
 @media (max-width: 767px) {
 	.topbar { padding: 0 12px; }
@@ -248,6 +275,9 @@ h1, h2, h3, h4, h5, .display-serif { font-family: "Playfair Display", Georgia, s
 	.access-grid { grid-template-columns: 1fr; }
 	.about-band-inner { grid-template-columns: 1fr; }
 	.about-band img { height: 240px; }
+	.room-detail-summary { align-items: flex-start; flex-direction: column; }
+	.room-detail-summary h2 { font-size: 22px; }
+	.room-detail-heading { font-size: 25px; }
 	.hero, .hero-inner { min-height: 440px; }
 	.hero h1 { font-size: 43px; }
 	.public-section { padding: 54px 0; }

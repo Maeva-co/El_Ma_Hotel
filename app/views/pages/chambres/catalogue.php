@@ -6,5 +6,15 @@
 	</div>
 </section>
 <section class="public-section">
-	<div class="container"><div class="row g-4" id="publicRoomList"></div></div>
+	<div class="container">
+		<div class="row g-4">
+			<?php if (empty($roomTypes)): ?>
+				<div class="col-12"><p class="empty-state">Aucun type de chambre n’est disponible pour le moment.</p></div>
+			<?php else: ?>
+				<?php foreach ($roomTypes as $roomType): ?>
+					<?php include __DIR__ . '/_carte-type.php'; ?>
+				<?php endforeach; ?>
+			<?php endif; ?>
+		</div>
+	</div>
 </section>

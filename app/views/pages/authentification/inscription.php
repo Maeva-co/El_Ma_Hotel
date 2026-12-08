@@ -3,7 +3,8 @@
 		<a class="brand auth-brand" href="/"><span class="brand-mark"><i class="bi bi-buildings"></i></span><span>El Ma <strong>Hotel</strong></span></a>
 		<h1>Créer un compte</h1>
 		<p class="auth-lead">Rejoignez El Ma Hotel en quelques instants.</p>
-		<form id="registerForm">
+		<form id="registerForm" method="post" action="/inscription">
+			<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 			<div class="mb-3"><label class="form-label" for="registerName">Nom d’utilisateur</label><input class="form-control" id="registerName" name="username" required maxlength="255" placeholder="Votre nom"></div>
 			<div class="mb-3"><label class="form-label" for="registerEmail">Adresse e-mail</label><input class="form-control" id="registerEmail" type="email" name="email" required placeholder="vous@exemple.com"></div>
 			<div class="mb-3"><label class="form-label" for="registerPassword">Mot de passe</label><input class="form-control" id="registerPassword" type="password" name="password" required minlength="8" placeholder="8 caractères minimum"></div>

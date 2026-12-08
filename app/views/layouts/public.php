@@ -1,7 +1,12 @@
 <?php
 $page = htmlspecialchars($page ?? 'accueil', ENT_QUOTES, 'UTF-8');
 $view = $view ?? 'introuvable';
-$nonce = htmlspecialchars($nonce ?? '', ENT_QUOTES, 'UTF-8');
+$csrfToken = htmlspecialchars($csrfToken ?? '', ENT_QUOTES, 'UTF-8');
+$currentUser = $currentUser ?? null;
+$flashMessage = $flashMessage ?? null;
+$flashType = is_array($flashMessage) && in_array($flashMessage['type'] ?? '', ['success', 'danger', 'info'], true)
+	? $flashMessage['type']
+	: 'info';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -17,26 +22,42 @@ $nonce = htmlspecialchars($nonce ?? '', ENT_QUOTES, 'UTF-8');
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 	<link href="/assets/css/hotel.css" rel="stylesheet">
 </head>
-<body data-page="<?= $page ?>" data-app="false">
+<body>
 	<header class="public-header">
-		<nav class="navbar navbar-expand-lg container public-navbar">
+		<nav class="container public-navbar">
 			<a class="brand" href="/"><span class="brand-mark"><i class="bi bi-buildings"></i></span><span>El Ma <strong>Hotel</strong></span></a>
-			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicMenu" aria-label="Ouvrir le menu">
-				<span class="navbar-toggler-icon"></span>
-			</button>
-			<div class="collapse navbar-collapse" id="publicMenu">
-				<div class="navbar-nav mx-auto">
-					<a class="nav-link" href="/">Accueil</a>
-					<a class="nav-link" href="/chambres">Chambres</a>
-				</div>
-				<div class="public-actions">
-					<a class="btn btn-link text-decoration-none" href="/connexion">Connexion</a>
-					<a class="btn btn-primary px-4" href="/inscription">Inscription</a>
+			<div class="public-menu">
+				<input class="public-menu-toggle" id="publicMenuToggle" type="checkbox" aria-label="Afficher ou masquer la navigation" aria-controls="publicMenuPanel">
+				<label class="public-menu-button" for="publicMenuToggle" aria-hidden="true"><i class="bi bi-list"></i></label>
+				<div class="public-menu-panel" id="publicMenuPanel">
+					<div class="navbar-nav mx-auto">
+						<a class="nav-link" href="/" <?= $page === 'accueil' ? 'aria-current="page"' : '' ?>>Accueil</a>
+						<a class="nav-link" href="/chambres" <?= in_array($page, ['chambres', 'chambres-detail'], true) ? 'aria-current="page"' : '' ?>>Chambres</a>
+					</div>
+					<div class="public-actions">
+						<?php if (is_array($currentUser)): ?>
+							<div class="public-account-actions">
+								<span class="public-account-name">Bonjour, <?= htmlspecialchars($currentUser['username'], ENT_QUOTES, 'UTF-8') ?></span>
+								<form method="post" action="/deconnexion">
+									<input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+									<button class="btn btn-outline-primary" type="submit">Déconnexion</button>
+								</form>
+							</div>
+						<?php else: ?>
+							<a class="btn btn-primary px-4" href="/connexion">Connexion</a>
+							<a class="btn btn-primary px-4" href="/inscription">Inscription</a>
+						<?php endif; ?>
+					</div>
 				</div>
 			</div>
 		</nav>
 	</header>
-	<main id="publicContent" data-page="<?= $page ?>">
+	<main>
+		<?php if (is_array($flashMessage)): ?>
+			<div class="container pt-3">
+				<div class="alert alert-<?= $flashType ?> mb-0" role="status"><?= htmlspecialchars($flashMessage['message'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
+			</div>
+		<?php endif; ?>
 		<?php include __DIR__ . '/../pages/' . $view . '.php'; ?>
 	</main>
 	<footer class="public-footer">
@@ -44,12 +65,8 @@ $nonce = htmlspecialchars($nonce ?? '', ENT_QUOTES, 'UTF-8');
 			<a class="brand brand-light" href="/"><span class="brand-mark"><i class="bi bi-buildings"></i></span><span>El Ma <strong>Hotel</strong></span></a>
 			<p>Une adresse chaleureuse, un séjour qui vous ressemble.</p>
 			<div class="footer-contact"><span><i class="bi bi-telephone"></i> +212 5 24 00 00 00</span><span><i class="bi bi-envelope"></i> bonjour@elmahotel.ma</span></div>
-			<small>© 2025 El Ma Hotel · Tous droits réservés</small>
+			<small>© <?= date('Y') ?> El Ma Hotel · Tous droits réservés</small>
 		</div>
 	</footer>
-	<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
-	<script nonce="<?= $nonce ?>" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-	<script nonce="<?= $nonce ?>" src="/assets/js/auth.js"></script>
-	<script nonce="<?= $nonce ?>" src="/assets/js/app.js"></script>
 </body>
 </html>
