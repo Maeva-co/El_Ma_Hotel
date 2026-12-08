@@ -18,6 +18,7 @@ CREATE TABLE room_type (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     label VARCHAR(255) NOT NULL
 );
+-- Tous les comptes de démonstration utilisent le mot de passe Demo123!.
 
 CREATE TABLE floor (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

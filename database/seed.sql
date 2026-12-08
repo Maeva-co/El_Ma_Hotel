@@ -9,13 +9,13 @@ INSERT INTO role (id, label) VALUES
 
 -- Tous les comptes de démonstration utilisent le mot de passe Demo123!.
 INSERT INTO user (id, role_id, username, email, password) VALUES
-    (1, 1, 'Salma Idrissi', 'salma@elmahotel.ma', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
-    (2, 1, 'Omar Alaoui', 'omar@elmahotel.ma', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
-    (3, 1, 'Lina Berrada', 'lina@elmahotel.ma', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
-    (4, 2, 'Youssef Benali', 'youssef@elmahotel.ma', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
-    (5, 2, 'Meryem Tazi', 'meryem@elmahotel.ma', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
-    (6, 3, 'Nadia El Amrani', 'nadia@elmahotel.ma', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
-    (7, 4, 'Hanae Amrani', 'visiteur@elmahotel.ma', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.');
+    (1, 1, 'Salma Idrissi', 'salma@gmail.com', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
+    (2, 1, 'Omar Alaoui', 'omar@gmail.com', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
+    (3, 1, 'Lina Berrada', 'lina@gmail.com', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
+    (4, 2, 'Youssef Benali', 'youssef@gmail.com', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
+    (5, 2, 'Meryem Tazi', 'meryem@gmail.com', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
+    (6, 3, 'Nadia El Amrani', 'nadia@gmail.com', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.'),
+    (7, 4, 'Hanae Amrani', 'visiteur@gmail.com', '$2y$10$qV./KArCrZ3XWDeRbFIaEuOgjk3gCUz5WEzMv.isX3QC3n0jJZjz.');
 
 INSERT INTO room_type (id, label) VALUES
     (1, 'Chambre Classique'),

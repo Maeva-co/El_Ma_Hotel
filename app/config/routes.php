@@ -8,6 +8,7 @@ use app\controllers\ReservationController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
+use app\controllers\AuthController;
 
 /** 
  * @var Router $router 
@@ -15,22 +16,22 @@ use flight\net\Router;
  */
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
-$router->group('', function(Router $router) use ($app) {
+$router->group('', function (Router $router) use ($app) {
 
 	$router->get('/', [ HomeController::class, 'index' ]);
 	$router->get('/app', [ FrontendController::class, 'dashboard' ]);
 	$router->get('/chambres', [ RoomController::class, 'catalogue' ]);
 	$router->get('/chambres/@id:[0-9]+', [ RoomController::class, 'show' ]);
-	$router->post('/connexion', [ FrontendController::class, 'login' ]);
-	$router->post('/connexion-demo', [ FrontendController::class, 'demoLogin' ]);
-	$router->post('/inscription', [ FrontendController::class, 'register' ]);
-	$router->post('/deconnexion', [ FrontendController::class, 'logout' ]);
+	$router->get('/connexion', [ AuthController::class, 'loginPage' ]);
+	$router->get('/inscription', [ AuthController::class, 'registerPage' ]);
+	$router->post('/connexion', [ AuthController::class, 'login' ]);
+	$router->post('/connexion-demo', [ AuthController::class, 'demoLogin' ]);
+	$router->post('/inscription', [ AuthController::class, 'register' ]);
+	$router->post('/deconnexion', [ AuthController::class, 'logout' ]);
 	$router->post('/mot-de-passe-oublie', [ FrontendController::class, 'forgotPassword' ]);
 	$router->post('/nouveau-mot-de-passe', [ FrontendController::class, 'resetPassword' ]);
 
 	$publicPages = [
-		'/connexion' => [ 'connexion', 'authentification/connexion' ],
-		'/inscription' => [ 'inscription', 'authentification/inscription' ],
 		'/mot-de-passe-oublie' => [ 'mot-de-passe-oublie', 'authentification/mot-de-passe-oublie' ],
 		'/nouveau-mot-de-passe' => [ 'nouveau-mot-de-passe', 'authentification/nouveau-mot-de-passe' ],
 		'/verification-email' => [ 'verification-email', 'authentification/verification-email' ]
@@ -64,11 +65,11 @@ $router->group('', function(Router $router) use ($app) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';
 	});
 
-	$router->group('/api', function() use ($router) {
-		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
-		$router->get('/users/@id:[0-9]', [ ApiExampleController::class, 'getUser' ]);
-		$router->post('/users/@id:[0-9]', [ ApiExampleController::class, 'updateUser' ]);
-	});
+	// $router->group('/api', function () use ($router) {
+	// 	$router->get('/users', [ApiExampleController::class, 'getUsers']);
+	// 	$router->get('/users/@id:[0-9]', [ApiExampleController::class, 'getUser']);
+	// 	$router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
+	// });
 
 	$router->get('/phpinfo', function () {
 		phpinfo();
