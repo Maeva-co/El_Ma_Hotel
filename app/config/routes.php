@@ -2,6 +2,8 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\FrontendController;
+use app\controllers\HomeController;
+use app\controllers\RoomController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -14,11 +16,18 @@ use flight\net\Router;
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
 
-	$router->get('/', [ FrontendController::class, 'home' ]);
+	$router->get('/', [ HomeController::class, 'index' ]);
 	$router->get('/app', [ FrontendController::class, 'dashboard' ]);
+	$router->get('/chambres', [ RoomController::class, 'catalogue' ]);
+	$router->get('/chambres/@id:[0-9]+', [ RoomController::class, 'show' ]);
+	$router->post('/connexion', [ FrontendController::class, 'login' ]);
+	$router->post('/connexion-demo', [ FrontendController::class, 'demoLogin' ]);
+	$router->post('/inscription', [ FrontendController::class, 'register' ]);
+	$router->post('/deconnexion', [ FrontendController::class, 'logout' ]);
+	$router->post('/mot-de-passe-oublie', [ FrontendController::class, 'forgotPassword' ]);
+	$router->post('/nouveau-mot-de-passe', [ FrontendController::class, 'resetPassword' ]);
 
 	$publicPages = [
-		'/chambres' => [ 'chambres', 'chambres/catalogue' ],
 		'/connexion' => [ 'connexion', 'authentification/connexion' ],
 		'/inscription' => [ 'inscription', 'authentification/inscription' ],
 		'/mot-de-passe-oublie' => [ 'mot-de-passe-oublie', 'authentification/mot-de-passe-oublie' ],

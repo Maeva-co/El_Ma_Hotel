@@ -3,6 +3,9 @@ $page = htmlspecialchars($page ?? 'tableau-de-bord', ENT_QUOTES, 'UTF-8');
 $view = $view ?? 'tableau-de-bord';
 $nonce = htmlspecialchars($nonce ?? '', ENT_QUOTES, 'UTF-8');
 $routeAccess = htmlspecialchars(json_encode($routeAccess ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
+$authUser = $authUser ?? [];
+$authUserData = htmlspecialchars(json_encode($authUser, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8');
+$csrfToken = htmlspecialchars($csrfToken ?? '', ENT_QUOTES, 'UTF-8');
 ?>
 <!doctype html>
 <html lang="fr">
@@ -18,7 +21,7 @@ $routeAccess = htmlspecialchars(json_encode($routeAccess ?? [], JSON_HEX_TAG | J
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 	<link href="/assets/css/hotel.css" rel="stylesheet">
 </head>
-<body data-page="<?= $page ?>" data-app="true" data-route-access="<?= $routeAccess ?>">
+<body data-page="<?= $page ?>" data-app="true" data-route-access="<?= $routeAccess ?>" data-auth-user="<?= $authUserData ?>">
 	<header class="topbar">
 		<button class="icon-button sidebar-toggle" id="sidebarToggle" type="button" aria-label="Ouvrir le menu">
 			<i class="bi bi-list"></i>
@@ -33,9 +36,10 @@ $routeAccess = htmlspecialchars(json_encode($routeAccess ?? [], JSON_HEX_TAG | J
 				<strong id="userName">Équipe El Ma</strong>
 				<span class="role-badge" id="userRole">Utilisateur</span>
 			</div>
-			<button class="btn btn-logout" id="logoutButton" type="button">
-				<i class="bi bi-box-arrow-right"></i><span>Déconnexion</span>
-			</button>
+			<form method="post" action="/deconnexion">
+				<input type="hidden" name="csrf_token" value="<?= $csrfToken ?>">
+				<button class="btn btn-logout" type="submit"><i class="bi bi-box-arrow-right"></i><span>Déconnexion</span></button>
+			</form>
 		</div>
 	</header>
 	<div class="app-frame">

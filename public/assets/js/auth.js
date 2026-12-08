@@ -2,6 +2,9 @@
 	"use strict";
 
 	const STORAGE_KEY = "elMaHotel.auth";
+	const serverUser = document.body.getAttribute("data-auth-user");
+	if (serverUser) localStorage.setItem(STORAGE_KEY, serverUser);
+
 	function current() {
 		const saved = localStorage.getItem(STORAGE_KEY);
 		return saved ? JSON.parse(saved) : null;

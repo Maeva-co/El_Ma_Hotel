@@ -15,13 +15,21 @@
 			<h2>Votre refuge au cœur de la ville</h2>
 			<p>Des espaces lumineux et confortables, imaginés pour vous offrir une parenthèse sereine.</p>
 		</div>
-		<div class="row g-4" id="featuredRooms"></div>
+		<div class="row g-4">
+			<?php if (empty($roomTypes)): ?>
+				<div class="col-12"><p class="empty-state">Aucun type de chambre n’est disponible pour le moment.</p></div>
+			<?php else: ?>
+				<?php foreach ($roomTypes as $roomType): ?>
+					<?php include __DIR__ . '/../chambres/_carte-type.php'; ?>
+				<?php endforeach; ?>
+			<?php endif; ?>
+		</div>
 		<div class="text-center mt-4"><a class="btn btn-outline-primary px-4" href="/chambres">Voir toutes nos chambres</a></div>
 	</div>
 </section>
 <section class="public-section about-band">
 	<div class="container about-band-inner">
-		<img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1100&q=80" alt="Salon lumineux de l’hôtel">
+		<img src="/assets/images/hotel-lounge.jpg" alt="Salon lumineux de l’hôtel">
 		<div class="about-copy">
 			<span class="eyebrow">L’esprit El Ma</span>
 			<h2>La douceur d’un lieu à part.</h2>

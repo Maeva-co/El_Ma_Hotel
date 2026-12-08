@@ -35,6 +35,7 @@ CREATE TABLE room (
     room_type_id INTEGER NOT NULL,
     floor_id INTEGER NOT NULL,
     room_status_id INTEGER NOT NULL DEFAULT 1,
+    image VARCHAR(255) NOT NULL,
     FOREIGN KEY (room_type_id) REFERENCES room_type(id),
     FOREIGN KEY (floor_id) REFERENCES floor(id),
     FOREIGN KEY (room_status_id) REFERENCES room_status(id)
