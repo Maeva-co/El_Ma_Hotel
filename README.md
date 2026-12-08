@@ -108,3 +108,11 @@ project-root/
 
 ## Do it!
 That's it! Go build something flipping sweet!
+
+
+## Installation et lancement du projet
+- cloner le projet avec le depot git
+- ouvrir le terminal et executer la commande
+```bash
+php -S localhost:8000 -t public
+```

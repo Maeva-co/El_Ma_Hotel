@@ -128,9 +128,9 @@ technique ? | … | … |
 ## Étape 5 : Modèle de données et base SQLite
 
 - [x] Attributs, types, clés et contraintes définis pour chaque entité
-- [] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
+- [x] Fichier `seed.sql` avec des données de démonstration
 - [x] Base SQLite créée à partir des scripts
 - [x] Connexion PDO fonctionnelle
 
@@ -159,7 +159,7 @@ technique ? | … | … |
 - Sans `ON DELETE CASCADE`, les clés étrangères empêchent de supprimer un élément encore utilisé (par exemple une chambre qui a des réservations).
 
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Trouver des donnees coherents.
 
 ---
 
@@ -171,13 +171,15 @@ technique ? | … | … |
 | Pagination | [x] | 08/12/2026 | ETU004117 |
 | Détail | [x] | 08/12/2026 | ETU004117 |
 | Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | ETU004117 |
-| Formulaire de création avec validation côté serveur | [ ] | 08/12/2026 | ETU004117 |
+| Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | ETU004117 |
 | Modification | [x] | 08/12/2026 | ETU004117 |
-| Suppression avec confirmation | [ ] | 08/12/2026 | ETU004117 |
+| Suppression avec confirmation | [] | 08/12/2026 | ETU004117 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+- MVC
+- gestion des erreurs avec pages dedie : page introuvable, acces refuse
+- validation: fonction confirm() js
 
 ---
 
@@ -185,21 +187,21 @@ technique ? | … | … |
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | 08/12/2026 | ETU003895 |
-| Connexion avec mot de passe haché | [ ] | 08/12/2026 | ETU003895 |
-| Déconnexion | [ ] | 08/12/2026 | ETU003895 |
-| Protection des pages selon le rôle | [ ] | 08/12/2026 | ETU004117 |
-| Contrôle des droits sur chaque route | [ ] | 08/12/26 | ETU004117 |
+| Inscription | [x] | 08/12/2026 | ETU003895 |
+| Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU003895 |
+| Déconnexion | [x] | 08/12/2026 | ETU003895 |
+| Protection des pages selon le rôle | [x] | 08/12/2026 | ETU003895 |
+| Contrôle des droits sur chaque route | [x] | 08/12/26 | ETU003895 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Il y a une redirection vers la page d'authentification lorsqu'un visiteur essaie d'acceder a une url auquel il n'a pas acces.
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt (aucun fichier de maquette dédié pour l’instant)
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt (aucun fichier de maquette dédié pour l’instant)
 - [x] Messages de succès et d'erreur présents
 - [x] État « liste vide » présent
 - [x] Indicateur de chargement ou retour après une action (notifications/toasts et messages après formulaire)
@@ -210,10 +212,10 @@ technique ? | … | … |
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -225,7 +227,17 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 07/12/26 | choix du projet | 20mn |  |  |
+| 07/12/26 | conception base | 15mn |  |  |
+| 07/12/26 | initialisation git | 1mn |  |  |
+| 07/12/26 | squelette du projet | 2mn |  |  |
+| 08/12/26 | connexion | 5mn |  |  |
+| 08/12/26 | inscription | 7mn |  | erreur de syntaxe |
+| 08/12/26 | acceuil (site vitrine) | 10mn |  |  |
+| 08/12/26 | liste des chambres delon la categorie | 20mn |  |  |
+| 08/12/26 | liste des reservations | 10mn |  |  |
+| 08/12/26 | modifier les reservations | 8mn |  |  |
+| 08/12/26 | annuler (supprimer) les reservations | 8mn | trouver le probleme | confirm() ne marche pas |
 
 ---
 
@@ -233,17 +245,24 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | authentification |
+| Membre 2 | accueil, reservation |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** 
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** 
+- se rappeler des syntaxes
+- gerer les autorisations
+- gerer les erreus
+- gerer les conflits sur git
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** 
+- routes avec get et post
+- s'habituer a sqlite
+- envoie des donnees vers views
 
 **Points à reprendre avec l'enseignant :** …

@@ -33,7 +33,7 @@ $isManager = ($authUser['role'] ?? '') === 'Gestionnaire';
 						<td class="text-nowrap">
 							<?php if ($isManager): ?>
 								<a class="action-button" title="Modifier" href="/app/reservations/<?= (int) $reservation['id'] ?>/modifier"><i class="bi bi-pencil"></i></a>
-								<form class="d-inline" method="post" action="/app/reservations/<?= (int) $reservation['id'] ?>/supprimer" onsubmit="return confirm('Supprimer cette réservation ?')">
+								<form class="d-inline" method="post" action="/app/reservations/<?= (int) $reservation['id'] ?>/supprimer" onclick="confirmer()">
 									<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 									<button class="action-button text-danger" title="Supprimer" type="submit"><i class="bi bi-trash3"></i></button>
 								</form>
@@ -55,3 +55,12 @@ $isManager = ($authUser['role'] ?? '') === 'Gestionnaire';
 		</div>
 	</div>
 </section>
+
+<script>
+	function confirmer() {
+		if(confirm("Supprimer cette réservation ?")) {
+			await fetch('/app/reservations/<?= (int) $reservation['id'] ?>/supprimer', { method: 'POST'})
+			redirect('/app/reservations');
+		}
+	}
+</script>
