@@ -163,6 +163,7 @@
 		const titles = {
 			"tableau-de-bord": "Tableau de bord",
 			"clients": "Clients",
+			"produits": "Produits",
 			"reservations": "Réservations",
 			"nouvelle-reservation": "Nouvelle réservation",
 			"chambres": "Chambres",
@@ -181,7 +182,8 @@
 	function roleMenu(role) {
 		const common = [
 			{ page: "tableau-de-bord", label: "Tableau de bord", icon: "bi-grid-1x2" },
-			{ page: "clients", label: "Clients", icon: "bi-people" }
+			{ page: "clients", label: "Clients", icon: "bi-people" },
+			{ page: "produits", label: "Produits", icon: "bi-bag" }
 		];
 		if (role === "Utilisateur") {
 			return common.concat([
@@ -490,6 +492,8 @@
 				? '<a class="btn btn-primary" href="/app/clients/nouveau"><i class="bi bi-person-plus me-2"></i>Nouveau client</a>'
 				: "";
 			setHeading(heading[0], heading[1], action);
+		} else if (currentPage === "produits") {
+			setHeading("Produits", "Consultez les produits proposés par l’hôtel, classés par catégorie.");
 		} else if (currentPage === "chambres") {
 			renderRooms();
 		} else if (["types-de-chambre", "etages", "statuts", "mobilier"].indexOf(currentPage) !== -1) {

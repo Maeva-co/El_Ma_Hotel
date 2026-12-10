@@ -88,4 +88,45 @@ INSERT INTO reservation (room_id, client_id, user_id, date_start, date_end) VALU
     (12, 5, 5, date('now', '+1 day'), date('now', '+4 days')),
     (2, 6, 1, date('now', '+7 days'), date('now', '+9 days'));
 
+INSERT INTO category (id, label) VALUES
+(1, 'Skincare El Ma'),
+(2, 'Bain et bien-être'),
+(3, 'Minibar'),
+(4, 'Épicerie malgache'),
+(5, 'Artisanat'),
+(6, 'Linge et accessoires');
+
+-- Prix en Ariary (MGA)
+INSERT INTO product (category_id, name, description, price, image) VALUES
+(1, 'Crème visage El Ma Hotel', 'Crème hydratante au beurre de karité et à l''ylang-ylang, pot de 50 ml.', 55000, 'serviette.jpg'),
+(1, 'Sérum éclat El Ma', 'Sérum à la vanille et à l''huile de baobab, flacon de 30 ml.', 68000, 'serviette.jpg'),
+(1, 'Huile de massage El Ma', 'Huile corporelle parfumée à la vanille et au coco, flacon de 100 ml.', 38000, 'serviette.jpg'),
+(1, 'Baume à lèvres El Ma', 'Baume nourrissant à la cire d''abeille.', 9000, 'serviette.jpg'),
+(1, 'Lait corporel El Ma', 'Lait hydratant au monoï et à la vanille, tube de 200 ml.', 42000, 'serviette.jpg'),
+
+(2, 'Savon artisanal miel et cannelle', 'Savon fait main, 100 g.', 12000, 'serviette.jpg'),
+(2, 'Gel douche ylang-ylang', 'Flacon de 250 ml.', 18000, 'serviette.jpg'),
+(2, 'Sels de bain à la lavande', 'Pot de 300 g.', 22000, 'serviette.jpg'),
+(2, 'Bougie parfumée vanille', 'Bougie en cire végétale, pot en verre.', 30000, 'serviette.jpg'),
+
+(3, 'Eau minérale 50 cl', NULL, 3000, 'serviette.jpg'),
+(3, 'Soda', 'Canette de 33 cl.', 4000, 'serviette.jpg'),
+(3, 'Three Horses Beer (THB)', 'Bière locale, bouteille de 33 cl.', 6000, 'serviette.jpg'),
+(3, 'Chips de manioc', 'Sachet de 50 g.', 5000, 'serviette.jpg'),
+(3, 'Noix de cajou grillées', 'Sachet de 80 g.', 8000, 'serviette.jpg'),
+
+(4, 'Vanille de Madagascar', 'Trois gousses de vanille Bourbon en tube.', 35000, 'serviette.jpg'),
+(4, 'Poivre sauvage Voatsiperifery', 'Pot de 40 g.', 20000, 'serviette.jpg'),
+(4, 'Miel de litchi', 'Pot de 250 g.', 18000, 'serviette.jpg'),
+(4, 'Chocolat noir malgache 70 %', 'Tablette de 100 g.', 14000, 'serviette.jpg'),
+(4, 'Rhum arrangé vanille', 'Bouteille de 50 cl.', 45000, 'serviette.jpg'),
+
+(5, 'Panier en raphia', 'Panier tressé à la main, taille moyenne.', 40000, 'serviette.jpg'),
+(5, 'Sac en raphia', 'Sac de plage tissé à la main.', 55000, 'serviette.jpg'),
+(5, 'Chapeau en paille', 'Chapeau tressé, taille unique.', 25000, 'serviette.jpg'),
+(5, 'Boîte en bois de rose', 'Petite boîte sculptée à la main.', 48000, 'serviette.jpg'),
+
+(6, 'Peignoir El Ma Hotel', 'Peignoir en coton brodé, taille unique.', 120000, 'serviette.jpg'),
+(6, 'Serviette de plage', 'Serviette en coton, 90 x 160 cm.', 35000, 'serviette.jpg'),
+(6, 'Sandales d''hôtel', 'Paire de sandales, taille unique.', 12000, 'serviette.jpg');
 COMMIT;

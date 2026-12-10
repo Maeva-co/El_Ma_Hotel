@@ -39,7 +39,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
+| 1 | Produits et catégories | En cours | 10/12/26 |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -56,15 +56,19 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 10/12/26 | ETU 2 |
+| Liste des produits avec leur catégorie | [x] | 10/12/26 | ETU 2 |
 | Détail d'un produit | [ ] | … | … |
 | Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+- `product.category_id`: clé étrangère obligatoire vers `category` : un produit appartient à une seule catégorie.
+- `category.label` est unique pour éviter les doublons de catégories.
+- `price` est un entier en Ariary (pas de décimales)
+- `CHECK (price >= 0)` : le prix ne peut pas être négatif.
+- `description`: pour la description de produit et `image` : pour stocker le nom des images du produit.
 
 ---
 

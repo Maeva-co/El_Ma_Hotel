@@ -72,3 +72,18 @@ CREATE TABLE reservation (
     FOREIGN KEY (room_id) REFERENCES room(id),
     FOREIGN KEY (user_id) REFERENCES user(id)
 );
+
+CREATE TABLE category (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    label VARCHAR(255) NOT NULL UNIQUE
+);
+
+CREATE TABLE product (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_id INTEGER NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    price INTEGER NOT NULL CHECK (price >= 0),
+    image VARCHAR(255),
+    FOREIGN KEY (category_id) REFERENCES category(id)
+);
