@@ -6,6 +6,7 @@ use app\controllers\HomeController;
 use app\controllers\RoomController;
 use app\controllers\ReservationController;
 use app\controllers\ClientController;
+use app\controllers\ProductController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -58,6 +59,7 @@ $router->group('', function (Router $router) use ($app) {
 		$routeAccess[$route[0]] = $route[1];
 	}
 	$routeAccess['clients'] = [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ];
+	$routeAccess['produits'] = [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ];
 	foreach ($applicationPages as $path => $route) {
 		$router->get($path, function() use ($app, $route, $routeAccess) {
 			(new FrontendController($app))->application($route[0], $route[2], $routeAccess);
@@ -95,6 +97,10 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/@id:[0-9]+/modifier', [ ClientController::class, 'editForm' ]);
 		$router->post('/@id:[0-9]+/modifier', [ ClientController::class, 'update' ]);
 		$router->post('/@id:[0-9]+/supprimer', [ ClientController::class, 'delete' ]);
+	});
+
+	$router->group('/app/produits', function(Router $router) {
+		$router->get('', [ ProductController::class, 'index' ]);
 	});
 
 	$router->get('/app/nouvelle-reservation', function() use ($app) {
