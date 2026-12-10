@@ -55,14 +55,20 @@ CREATE TABLE room_furniture (
     FOREIGN KEY (furniture_id) REFERENCES furniture(id)
 );
 
+CREATE TABLE client (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(255) NOT NULL,
+    phone VARCHAR(20) NOT NULL
+);
+
 CREATE TABLE reservation (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     room_id INTEGER NOT NULL,
-    client_name VARCHAR(255) NOT NULL,
-    client_number VARCHAR(20) NOT NULL,
+    client_id INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
     date_start DATE NOT NULL,
     date_end DATE,
+    FOREIGN KEY (client_id) REFERENCES client(id),
     FOREIGN KEY (room_id) REFERENCES room(id),
     FOREIGN KEY (user_id) REFERENCES user(id)
 );

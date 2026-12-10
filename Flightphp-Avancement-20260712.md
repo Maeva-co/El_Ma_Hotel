@@ -28,7 +28,7 @@
 | 3 | Premier « Hello » avec Flight | À faire | `Terminé` |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | `Terminé` |
 | 5 | Modèle de données et base SQLite | À faire | `Terminé` |
-| 6 | Première entité de bout en bout (clients) | À faire | `Bloqué` |
+| 6 | Première entité de bout en bout (clients) | À faire | `Terminé` |
 | 7 | Authentification et rôles | À faire | `Terminé` |
 | 8 | Maquettes et retours visuels | À faire | `Terminé` |
 | 9 | Jalon de fin de séance | À faire | `Terminé` |
@@ -135,7 +135,8 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 - `room_type`, `floor`, `room_status` : tables de référence des chambres.
 - `furniture` : catalogue du mobilier.
 - `room_furniture` : association entre chambres et mobilier (plusieurs à plusieurs).
-- `reservation` : réservation d'une chambre, saisie par un utilisateur. Le client (nom, téléphone) est enregistré directement dans la réservation.
+- `reservation` : réservation d'une chambre, saisie par un utilisateur.
+- `client`: on y trouve les informations des clients.
 
 **Clés et contraintes :**
 - Chaque table a une clé primaire `id` auto-incrémentée.
@@ -159,19 +160,19 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [x] | 08/12/2026 | ETU 2 |
-| Pagination | [x] | 08/12/2026 | ETU 2 |
-| Détail | [x] | 08/12/2026 | ETU 2 |
-| Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | ETU 2 |
-| Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | ETU 2 |
-| Modification | [x] | 08/12/2026 | ETU 2 |
-| Suppression avec confirmation | [] | 08/12/2026 | ETU 2 |
+| Liste | [x] | 10/12/2026 | ETU 2 |
+| Pagination | [x] | 10/12/2026 | ETU 2 |
+| Détail | [x] | 10/12/2026 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [x] | 10/12/2026 | ETU 2 |
+| Formulaire de création avec validation côté serveur | [x] | 10/12/2026 | ETU 2 |
+| Modification | [x] | 10/12/2026 | ETU 2 |
+| Suppression avec confirmation | [x] | 10/12/2026 | ETU 2 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-- MVC
-- gestion des erreurs avec pages dedie : page introuvable, acces refuse
-- validation: fonction confirm() js
+- MVC : modèle `Client`, contrôleur `ClientController` et vues dédiées.
+- Gestion des erreurs avec les pages dédiées « Page introuvable » et « Accès refusé ».
+- Validation côté serveur des champs obligatoires et de leurs longueurs; suppression protégée par rôle, confirmation et contrainte de réservation associée.
 
 ---
 
