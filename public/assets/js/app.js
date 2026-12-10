@@ -747,6 +747,11 @@
 
 	document.addEventListener("submit", function (event) {
 		const form = event.target;
+		const confirmation = form.getAttribute("data-confirm");
+		if (confirmation && !window.confirm(confirmation)) {
+			event.preventDefault();
+			return;
+		}
 		if (form.id === "reservationFilterForm") {
 			event.preventDefault();
 			reservationSearch = form.elements.search.value.trim();

@@ -10,7 +10,7 @@ $canDelete = in_array($authUser['role'] ?? '', [ 'Gestionnaire', 'Administrateur
 				<div class="d-flex gap-2">
 					<a class="btn btn-outline-primary" href="/app/clients/<?= (int) $client['id'] ?>/modifier"><i class="bi bi-pencil me-1"></i>Modifier</a>
 					<?php if ($canDelete): ?>
-						<form method="post" action="/app/clients/<?= (int) $client['id'] ?>/supprimer" onsubmit="return confirm('Supprimer ce client ? Cette action est définitive.');">
+						<form method="post" action="/app/clients/<?= (int) $client['id'] ?>/supprimer" data-confirm="Supprimer ce client ? Cette action est définitive.">
 							<input type="hidden" name="csrf_token" value="<?= $h($csrfToken) ?>">
 							<button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash3 me-1"></i>Supprimer</button>
 						</form>

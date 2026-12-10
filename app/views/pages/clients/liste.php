@@ -32,7 +32,7 @@ $canDelete = in_array($authUser['role'] ?? '', [ 'Gestionnaire', 'Administrateur
 									<a class="action-button" title="Voir le client" href="/app/clients/<?= (int) $client['id'] ?>"><i class="bi bi-eye"></i></a>
 									<a class="action-button" title="Modifier le client" href="/app/clients/<?= (int) $client['id'] ?>/modifier"><i class="bi bi-pencil"></i></a>
 									<?php if ($canDelete): ?>
-										<form class="d-inline" method="post" action="/app/clients/<?= (int) $client['id'] ?>/supprimer" onsubmit="return confirm('Supprimer ce client ? Cette action est définitive.');">
+										<form class="d-inline" method="post" action="/app/clients/<?= (int) $client['id'] ?>/supprimer" data-confirm="Supprimer ce client ? Cette action est définitive.">
 											<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 											<button class="action-button text-danger" title="Supprimer le client" type="submit"><i class="bi bi-trash3"></i></button>
 										</form>
@@ -45,7 +45,7 @@ $canDelete = in_array($authUser['role'] ?? '', [ 'Gestionnaire', 'Administrateur
 			</table>
 			<?php if ($total > 0): ?>
 				<div class="pagination-area">
-					<span>Affichage de <?= $start ?> à <?= $end ?> sur <?= $total ?> client(s)</span>
+					<span><?= $total ?> client(s)</span>
 					<nav aria-label="Pagination des clients"><ul class="pagination pagination-sm mb-0">
 						<?php for ($i = 1; $i <= $totalPages; $i++): ?>
 							<?php $queryString = http_build_query([ 'search' => $searchValue, 'page' => $i ]); ?>
