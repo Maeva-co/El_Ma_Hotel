@@ -24,12 +24,14 @@
 
 - [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** 
 - (J'ai cru que l'étape 6 était en globalité mais en fait c'est uniquement pour les clients) finir l'espace client
+- rendre dynamique les pages qui sont encore statique
+- spécification des erreurs
 
 ---
 

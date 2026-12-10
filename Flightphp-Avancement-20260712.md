@@ -23,15 +23,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | `Terminé` |
-| 2 | Environnement installé | À faire | `Terminé` |
-| 3 | Premier « Hello » avec Flight | À faire | `Terminé` |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | `Terminé` |
-| 5 | Modèle de données et base SQLite | À faire | `Terminé` |
-| 6 | Première entité de bout en bout (clients) | À faire | `Terminé` |
-| 7 | Authentification et rôles | À faire | `Terminé` |
-| 8 | Maquettes et retours visuels | À faire | `Terminé` |
-| 9 | Jalon de fin de séance | À faire | `Terminé` |
+| 1 | Organisation du binôme | Terminé | 07/12/26 |
+| 2 | Environnement installé | Terminé | `07/12/26 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/26 |
+| 4 | Cahier des charges lu et note de recherche commencée | 07/12/26 | `Terminé` |
+| 5 | Modèle de données et base SQLite | Terminé | 08/12/26 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 10/12/26 |
+| 7 | Authentification et rôles | Terminé | 08/12/26 |
+| 8 | Maquettes et retours visuels | Terminé | 08/12/26 |
+| 9 | Jalon de fin de séance | Terminé | 08/12/26 |
 
 ---
 
@@ -210,7 +210,7 @@ Il y a une redirection vers la page d'authentification lorsqu'un visiteur essaie
 - [x] Base SQLite créée par script
 - [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : https://github.com/Maeva-co/El_Ma_Hotel/commit/a1f44a33410c028add17c3c806e0dd8dad7ffcc7**
+**Adresse du dernier commit : https://github.com/Maeva-co/El_Ma_Hotel/commit/274e8284bc8af7b7d7570dee246c7fd2950f1d69**
 
 ---
 
