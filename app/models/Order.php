@@ -1,0 +1,132 @@
+<?php
+
+namespace app\models;
+
+use PDO;
+
+class Order {
+	private PDO $db;
+
+	public function __construct(PDO $db) {
+		$this->db = $db;
+	}
+
+	public function allWithClient(): array {
+		$statement = $this->db->query(
+			'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
+				"order".total_amount, "order".created_at, "order".updated_at,
+				client.name AS client_name, client.phone AS client_phone,
+				COUNT(order_line.id) AS line_count
+			FROM "order"
+			INNER JOIN client ON client.id = "order".client_id
+			LEFT JOIN order_line ON order_line.order_id = "order".id
+			GROUP BY "order".id
+			ORDER BY "order".created_at DESC, "order".id DESC'
+		);
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function allByUserWithClient(int $userId): array {
+		$statement = $this->db->prepare(
+			'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
+				"order".total_amount, "order".created_at, "order".updated_at,
+				client.name AS client_name, client.phone AS client_phone,
+				COUNT(order_line.id) AS line_count
+			FROM "order"
+			INNER JOIN client ON client.id = "order".client_id
+			LEFT JOIN order_line ON order_line.order_id = "order".id
+			WHERE "order".user_id = ?
+			GROUP BY "order".id
+			ORDER BY "order".created_at DESC, "order".id DESC'
+		);
+		$statement->execute([ $userId ]);
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function find(int $id): ?array {
+		$statement = $this->db->prepare(
+			'SELECT id, client_id, user_id, status, total_amount, created_at, updated_at
+			FROM "order"
+			WHERE id = ?
+			LIMIT 1'
+		);
+		$statement->execute([ $id ]);
+		$order = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return $order === false ? null : $order;
+	}
+
+	public function findWithClient(int $id): ?array {
+		$statement = $this->db->prepare(
+			'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
+				"order".total_amount, "order".created_at, "order".updated_at,
+				client.name AS client_name, client.phone AS client_phone
+			FROM "order"
+			INNER JOIN client ON client.id = "order".client_id
+			WHERE "order".id = ?
+			LIMIT 1'
+		);
+		$statement->execute([ $id ]);
+		$order = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return $order === false ? null : $order;
+	}
+
+	public function create(array $data): int {
+		$statement = $this->db->prepare(
+			'INSERT INTO "order" (client_id, user_id, status, total_amount)
+			VALUES (?, ?, ?, ?)'
+		);
+		$statement->execute([
+			$data['client_id'],
+			$data['user_id'],
+			$data['status'] ?? 'draft',
+			$data['total_amount'] ?? 0
+		]);
+
+		return (int) $this->db->lastInsertId();
+	}
+
+	public function updateStatus(int $id, string $status): void {
+		$statement = $this->db->prepare(
+			'UPDATE "order"
+			SET status = ?, updated_at = datetime(\'now\')
+			WHERE id = ?'
+		);
+		$statement->execute([ $status, $id ]);
+
+		if ($statement->rowCount() === 0 && $this->find($id) === null) {
+			throw new \RuntimeException('Commande introuvable.');
+		}
+	}
+
+	public function recalculateTotal(int $id): float {
+		$statement = $this->db->prepare(
+			'SELECT COALESCE(SUM(quantity * unit_price), 0)
+			FROM order_line
+			WHERE order_id = ?'
+		);
+		$statement->execute([ $id ]);
+		$total = (float) $statement->fetchColumn();
+
+		$update = $this->db->prepare(
+			'UPDATE "order"
+			SET total_amount = ?, updated_at = datetime(\'now\')
+			WHERE id = ?'
+		);
+		$update->execute([ $total, $id ]);
+
+		return $total;
+	}
+
+	public function delete(int $id): void {
+		$statement = $this->db->prepare('DELETE FROM "order" WHERE id = ?');
+		$statement->execute([ $id ]);
+
+		if ($statement->rowCount() !== 1) {
+			throw new \RuntimeException('Commande introuvable.');
+		}
+	}
+}

@@ -15,11 +15,8 @@ $flashType = is_array($flashMessage) && in_array($flashMessage['type'] ?? '', ['
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#33231e">
 	<title>El Ma Hotel — Votre séjour, notre attention</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+	<link href="/assets/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+	<link href="/assets/css/bootstrap-icons-1.13.1/bootstrap-icons.min.css" rel="stylesheet">
 	<link href="/assets/css/hotel.css" rel="stylesheet">
 </head>
 <body>
@@ -58,7 +55,7 @@ $flashType = is_array($flashMessage) && in_array($flashMessage['type'] ?? '', ['
 				<div class="alert alert-<?= $flashType ?> mb-0" role="status"><?= htmlspecialchars($flashMessage['message'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
 			</div>
 		<?php endif; ?>
-		<?php include __DIR__ . '/../pages/' . $view . '.php'; ?>
+		<?php include $viewPath; ?>
 	</main>
 	<footer class="public-footer">
 		<div class="container footer-inner">

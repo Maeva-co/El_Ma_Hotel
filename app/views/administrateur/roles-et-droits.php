@@ -1,0 +1,3 @@
+<section class="page-view page-view-permissions" data-page-view="roles-et-droits">
+	<div class="table-wrap"><table class="table"><thead><tr><th>Rôle</th><th>Accès principal</th></tr></thead><tbody><tr><td><span class="primary-cell">Utilisateur</span></td><td>Clients, produits, réservations, chambres et commandes</td></tr><tr><td><span class="primary-cell">Gestionnaire</span></td><td>Gestion des réservations, des chambres et des référentiels</td></tr><tr><td><span class="primary-cell">Administrateur</span></td><td>Gestion des utilisateurs, rôles et droits</td></tr></tbody></table></div>
+</section>
