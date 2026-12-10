@@ -26,9 +26,9 @@
 | 1 | Organisation du binôme | À faire | `Terminé` |
 | 2 | Environnement installé | À faire | `Terminé` |
 | 3 | Premier « Hello » avec Flight | À faire | `Terminé` |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | `En cours` |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire | `Terminé` |
 | 5 | Modèle de données et base SQLite | À faire | `Terminé` |
-| 6 | Première entité de bout en bout (clients) | À faire | `Bloqué` |
+| 6 | Première entité de bout en bout (clients) | À faire | `Terminé` |
 | 7 | Authentification et rôles | À faire | `Terminé` |
 | 8 | Maquettes et retours visuels | À faire | `Terminé` |
 | 9 | Jalon de fin de séance | À faire | `Terminé` |
@@ -44,7 +44,7 @@
 
 **Répartition du travail pour cette étape :** 
 - Les deux : contexte, nom du projet et règles de travail
-- ETU004117 : initialisation du dépot Git
+- ETU 2 : initialisation du dépot Git
 
 **Difficultés rencontrées :** Trouver un projet répondant à la fois aux critères et à nos goût, mais finalement on a trouvé "hotel".
 
@@ -78,7 +78,7 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 
 - [x] Cahier des charges lu par les deux membres
 - [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -97,6 +97,9 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 | Consulter les statistiques d'activité | non | non | oui | non |
 | Gérer les comptes et attribuer les rôles | non | non | non | oui |
 | Consulter le tableau des droits | non | non | non | oui |
+| Consulter la liste et le détail des clients | non | oui | oui | oui |
+| Ajouter ou modifier un client | non | oui | oui | oui |
+| Supprimer les clients | non | non | oui | oui |
 
 **Pistes de recherche traitées :**
 
@@ -132,7 +135,8 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 - `room_type`, `floor`, `room_status` : tables de référence des chambres.
 - `furniture` : catalogue du mobilier.
 - `room_furniture` : association entre chambres et mobilier (plusieurs à plusieurs).
-- `reservation` : réservation d'une chambre, saisie par un utilisateur. Le client (nom, téléphone) est enregistré directement dans la réservation.
+- `reservation` : réservation d'une chambre, saisie par un utilisateur.
+- `client`: on y trouve les informations des clients.
 
 **Clés et contraintes :**
 - Chaque table a une clé primaire `id` auto-incrémentée.
@@ -156,19 +160,19 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [x] | 08/12/2026 | ETU004117 |
-| Pagination | [x] | 08/12/2026 | ETU004117 |
-| Détail | [x] | 08/12/2026 | ETU004117 |
-| Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | ETU004117 |
-| Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | ETU004117 |
-| Modification | [x] | 08/12/2026 | ETU004117 |
-| Suppression avec confirmation | [] | 08/12/2026 | ETU004117 |
+| Liste | [x] | 10/12/2026 | ETU 2 |
+| Pagination | [x] | 10/12/2026 | ETU 2 |
+| Détail | [x] | 10/12/2026 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [x] | 10/12/2026 | ETU 2 |
+| Formulaire de création avec validation côté serveur | [x] | 10/12/2026 | ETU 2 |
+| Modification | [x] | 10/12/2026 | ETU 2 |
+| Suppression avec confirmation | [x] | 10/12/2026 | ETU 2 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-- MVC
-- gestion des erreurs avec pages dedie : page introuvable, acces refuse
-- validation: fonction confirm() js
+- MVC : modèle `Client`, contrôleur `ClientController` et vues dédiées.
+- Gestion des erreurs avec les pages dédiées « Page introuvable » et « Accès refusé ».
+- Validation côté serveur des champs obligatoires et de leurs longueurs; suppression protégée par rôle, confirmation et contrainte de réservation associée.
 
 ---
 
@@ -176,11 +180,11 @@ Dans le navigateur, l'user saisit une url. A ce moment là, une requête est env
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [x] | 08/12/2026 | ETU003895 |
-| Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU003895 |
-| Déconnexion | [x] | 08/12/2026 | ETU003895 |
-| Protection des pages selon le rôle | [x] | 08/12/2026 | ETU003895 |
-| Contrôle des droits sur chaque route | [x] | 08/12/26 | ETU003895 |
+| Inscription | [x] | 08/12/2026 | ETU 1 |
+| Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU 1 |
+| Déconnexion | [x] | 08/12/2026 | ETU 1 |
+| Protection des pages selon le rôle | [x] | 08/12/2026 | ETU 1 |
+| Contrôle des droits sur chaque route | [x] | 08/12/26 | ETU 1 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -206,7 +210,7 @@ Il y a une redirection vers la page d'authentification lorsqu'un visiteur essaie
 - [x] Base SQLite créée par script
 - [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Maeva-co/El_Ma_Hotel/commit/a1f44a33410c028add17c3c806e0dd8dad7ffcc7**
 
 ---
 

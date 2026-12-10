@@ -162,6 +162,7 @@
 	function pageTitle(page) {
 		const titles = {
 			"tableau-de-bord": "Tableau de bord",
+			"clients": "Clients",
 			"reservations": "Réservations",
 			"nouvelle-reservation": "Nouvelle réservation",
 			"chambres": "Chambres",
@@ -178,7 +179,10 @@
 	}
 
 	function roleMenu(role) {
-		const common = [{ page: "tableau-de-bord", label: "Tableau de bord", icon: "bi-grid-1x2" }];
+		const common = [
+			{ page: "tableau-de-bord", label: "Tableau de bord", icon: "bi-grid-1x2" },
+			{ page: "clients", label: "Clients", icon: "bi-people" }
+		];
 		if (role === "Utilisateur") {
 			return common.concat([
 				{ page: "reservations", label: "Réservations", icon: "bi-calendar2-check" },
@@ -471,6 +475,21 @@
 		} else if (currentPage === "nouvelle-reservation") {
 			setHeading("Nouvelle réservation", "Les champs marqués d’un astérisque sont obligatoires.");
 			return;
+		} else if (currentPage === "clients") {
+			const clientPage = document.querySelector("[data-client-view]");
+			const clientView = clientPage ? clientPage.getAttribute("data-client-view") : "not-found";
+			const headings = {
+				list: ["Clients", "Consultez et gérez les clients de votre établissement."],
+				create: ["Nouveau client", "Ajoutez les coordonnées d’un client à votre répertoire."],
+				edit: ["Modifier le client", "Mettez à jour les coordonnées du client."],
+				detail: ["Détail du client", "Consultez les coordonnées et les réservations associées."],
+				"not-found": ["Page introuvable", "Ce client ou cette page n’existe pas."]
+			};
+			const heading = headings[clientView] || headings["not-found"];
+			const action = clientView === "list"
+				? '<a class="btn btn-primary" href="/app/clients/nouveau"><i class="bi bi-person-plus me-2"></i>Nouveau client</a>'
+				: "";
+			setHeading(heading[0], heading[1], action);
 		} else if (currentPage === "chambres") {
 			renderRooms();
 		} else if (["types-de-chambre", "etages", "statuts", "mobilier"].indexOf(currentPage) !== -1) {
@@ -728,6 +747,11 @@
 
 	document.addEventListener("submit", function (event) {
 		const form = event.target;
+		const confirmation = form.getAttribute("data-confirm");
+		if (confirmation && !window.confirm(confirmation)) {
+			event.preventDefault();
+			return;
+		}
 		if (form.id === "reservationFilterForm") {
 			event.preventDefault();
 			reservationSearch = form.elements.search.value.trim();

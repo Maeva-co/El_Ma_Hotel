@@ -16,7 +16,7 @@ class Reservation {
 		$where = [];
 		$params = [];
 		if ($filters['search'] !== '') {
-			$where[] = '(reservation.client_name LIKE :search OR reservation.client_number LIKE :search OR room.number LIKE :search OR user.username LIKE :search)';
+			$where[] = '(client.name LIKE :search OR client.phone LIKE :search OR room.number LIKE :search OR user.username LIKE :search)';
 			$params[':search'] = '%' . $filters['search'] . '%';
 		}
 		if ($filters['date'] !== '') {
@@ -24,6 +24,7 @@ class Reservation {
 			$params[':date'] = $filters['date'];
 		}
 		$sql = 'SELECT COUNT(*) FROM reservation
+			INNER JOIN client ON client.id = reservation.client_id
 			INNER JOIN room ON room.id = reservation.room_id
 			INNER JOIN user ON user.id = reservation.user_id';
 		if ($where !== []) {
@@ -38,16 +39,18 @@ class Reservation {
 		$where = [];
 		$params = [];
 		if ($filters['search'] !== '') {
-			$where[] = '(reservation.client_name LIKE :search OR reservation.client_number LIKE :search OR CAST(room.number AS TEXT) LIKE :search OR user.username LIKE :search)';
+			$where[] = '(client.name LIKE :search OR client.phone LIKE :search OR CAST(room.number AS TEXT) LIKE :search OR user.username LIKE :search)';
 			$params[':search'] = '%' . $filters['search'] . '%';
 		}
 		if ($filters['date'] !== '') {
 			$where[] = '(reservation.date_start = :date OR reservation.date_end = :date OR (:date >= reservation.date_start AND (reservation.date_end IS NULL OR :date <= reservation.date_end)))';
 			$params[':date'] = $filters['date'];
 		}
-		$sql = 'SELECT reservation.*, room.number AS room_number, room_type.label AS room_type,
+		$sql = 'SELECT reservation.*, client.name AS client_name, client.phone AS client_number,
+			room.number AS room_number, room_type.label AS room_type,
 			user.username AS employee_name
 			FROM reservation
+			INNER JOIN client ON client.id = reservation.client_id
 			INNER JOIN room ON room.id = reservation.room_id
 			INNER JOIN room_type ON room_type.id = room.room_type_id
 			INNER JOIN user ON user.id = reservation.user_id';
@@ -66,8 +69,12 @@ class Reservation {
 	}
 
 	public function find(int $id): ?array {
-		$statement = $this->db->prepare('SELECT reservation.*, room.number AS room_number
-			FROM reservation INNER JOIN room ON room.id = reservation.room_id WHERE reservation.id = ? LIMIT 1');
+		$statement = $this->db->prepare('SELECT reservation.*, client.name AS client_name,
+			client.phone AS client_number, room.number AS room_number
+			FROM reservation
+			INNER JOIN client ON client.id = reservation.client_id
+			INNER JOIN room ON room.id = reservation.room_id
+			WHERE reservation.id = ? LIMIT 1');
 		$statement->execute([ $id ]);
 		$row = $statement->fetch(PDO::FETCH_ASSOC);
 		return $row === false ? null : $row;
@@ -150,9 +157,9 @@ class Reservation {
 	public function create(array $data): int {
 		$this->db->beginTransaction();
 		try {
-			$statement = $this->db->prepare('INSERT INTO reservation (room_id, client_name, client_number, user_id, date_start, date_end)
-				VALUES (?, ?, ?, ?, ?, ?)');
-			$statement->execute([ $data['room_id'], $data['client_name'], $data['client_number'], $data['user_id'], $data['date_start'], $data['date_end'] ]);
+			$statement = $this->db->prepare('INSERT INTO reservation (room_id, client_id, user_id, date_start, date_end)
+				VALUES (?, ?, ?, ?, ?)');
+			$statement->execute([ $data['room_id'], $data['client_id'], $data['user_id'], $data['date_start'], $data['date_end'] ]);
 			$id = (int) $this->db->lastInsertId();
 			$status = $this->db->prepare('SELECT id FROM room_status WHERE label = ? LIMIT 1');
 			$status->execute([ 'Réservée' ]);
@@ -177,9 +184,9 @@ class Reservation {
 				throw new \RuntimeException('Réservation introuvable.');
 			}
 			$statement = $this->db->prepare('UPDATE reservation
-				SET room_id = ?, client_name = ?, client_number = ?, date_start = ?, date_end = ?
+				SET room_id = ?, client_id = ?, date_start = ?, date_end = ?
 				WHERE id = ?');
-			$statement->execute([ $data['room_id'], $data['client_name'], $data['client_number'], $data['date_start'], $data['date_end'], $id ]);
+			$statement->execute([ $data['room_id'], $data['client_id'], $data['date_start'], $data['date_end'], $id ]);
 
 			$this->refreshRoomStatus((int) $current['room_id']);
 			$this->setReservedStatus((int) $data['room_id']);

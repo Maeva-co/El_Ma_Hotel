@@ -33,7 +33,7 @@ $isManager = ($authUser['role'] ?? '') === 'Gestionnaire';
 						<td class="text-nowrap">
 							<?php if ($isManager): ?>
 								<a class="action-button" title="Modifier" href="/app/reservations/<?= (int) $reservation['id'] ?>/modifier"><i class="bi bi-pencil"></i></a>
-								<form class="d-inline" method="post" action="/app/reservations/<?= (int) $reservation['id'] ?>/supprimer" onclick="confirmer()">
+								<form class="d-inline" method="post" action="/app/reservations/<?= (int) $reservation['id'] ?>/supprimer" data-confirm="Supprimer cette réservation ? Cette action est définitive.">
 									<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 									<button class="action-button text-danger" title="Supprimer" type="submit"><i class="bi bi-trash3"></i></button>
 								</form>
@@ -45,7 +45,7 @@ $isManager = ($authUser['role'] ?? '') === 'Gestionnaire';
 				<?php endforeach; ?>
 			<?php endif; ?>
 			</tbody></table>
-			<div class="pagination-area"><span>Affichage de <?= $start ?> à <?= $end ?> sur <?= $total ?> réservation(s)</span>
+			<div class="pagination-area"><span><?= $total ?> réservation(s)</span>
 				<nav aria-label="Pagination des réservations"><ul class="pagination pagination-sm mb-0">
 					<?php for ($i = 1; $i <= $totalPages; $i++): ?>
 						<li class="page-item <?= $i === $page ? 'active' : '' ?>"><a class="page-link" href="/app/reservations?<?= http_build_query([ 'search' => $search, 'date' => $dateFilter, 'page' => $i ]) ?>"><?= $i ?></a></li>
@@ -55,12 +55,3 @@ $isManager = ($authUser['role'] ?? '') === 'Gestionnaire';
 		</div>
 	</div>
 </section>
-
-<script>
-	function confirmer() {
-		if(confirm("Supprimer cette réservation ?")) {
-			await fetch('/app/reservations/<?= (int) $reservation['id'] ?>/supprimer', { method: 'POST'})
-			redirect('/app/reservations');
-		}
-	}
-</script>

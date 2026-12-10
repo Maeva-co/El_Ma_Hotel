@@ -72,12 +72,20 @@ INSERT INTO room_furniture (room_id, furniture_id) VALUES
     (11, 1), (11, 5), (11, 6), (11, 8),
     (12, 1), (12, 2), (12, 4);
 
-INSERT INTO reservation (room_id, client_name, client_number, user_id, date_start, date_end) VALUES
-    (1, 'Amine El Fassi', '+212 6 12 34 56 78', 1, date('now', '-2 days'), date('now', '+1 day')),
-    (3, 'Camille Laurent', '+33 6 45 12 90 31', 4, date('now'), date('now', '+3 days')),
-    (5, 'Yasmine Chraïbi', '+212 6 65 43 21 09', 2, date('now', '-1 day'), date('now')),
-    (9, 'Hugo Martin', '+33 7 11 22 33 44', 4, date('now', '-3 days'), date('now', '+2 days')),
-    (12, 'Sara El Idrissi', '+212 6 77 88 99 10', 5, date('now', '+1 day'), date('now', '+4 days')),
-    (2, 'Nabil Rahmani', '+212 6 24 68 13 57', 1, date('now', '+7 days'), date('now', '+9 days'));
+INSERT INTO client (id, name, phone) VALUES
+    (1, 'Amine El Fassi', '+212 6 12 34 56 78'),
+    (2, 'Camille Laurent', '+33 6 45 12 90 31'),
+    (3, 'Yasmine Chraïbi', '+212 6 65 43 21 09'),
+    (4, 'Hugo Martin', '+33 7 11 22 33 44'),
+    (5, 'Sara El Idrissi', '+212 6 77 88 99 10'),
+    (6, 'Nabil Rahmani', '+212 6 24 68 13 57');
+
+INSERT INTO reservation (room_id, client_id, user_id, date_start, date_end) VALUES
+    (1, 1, 1, date('now', '-2 days'), date('now', '+1 day')),
+    (3, 2, 4, date('now'), date('now', '+3 days')),
+    (5, 3, 2, date('now', '-1 day'), date('now')),
+    (9, 4, 4, date('now', '-3 days'), date('now', '+2 days')),
+    (12, 5, 5, date('now', '+1 day'), date('now', '+4 days')),
+    (2, 6, 1, date('now', '+7 days'), date('now', '+9 days'));
 
 COMMIT;

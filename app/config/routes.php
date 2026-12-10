@@ -5,6 +5,7 @@ use app\controllers\FrontendController;
 use app\controllers\HomeController;
 use app\controllers\RoomController;
 use app\controllers\ReservationController;
+use app\controllers\ClientController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -56,6 +57,7 @@ $router->group('', function (Router $router) use ($app) {
 	foreach ($applicationPages as $route) {
 		$routeAccess[$route[0]] = $route[1];
 	}
+	$routeAccess['clients'] = [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ];
 	foreach ($applicationPages as $path => $route) {
 		$router->get($path, function() use ($app, $route, $routeAccess) {
 			(new FrontendController($app))->application($route[0], $route[2], $routeAccess);
@@ -83,6 +85,16 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/@id:[0-9]+/modifier', [ ReservationController::class, 'editForm' ]);
 		$router->post('/@id:[0-9]+/modifier', [ ReservationController::class, 'update' ]);
 		$router->post('/@id:[0-9]+/supprimer', [ ReservationController::class, 'delete' ]);
+	});
+
+	$router->group('/app/clients', function(Router $router) {
+		$router->get('', [ ClientController::class, 'index' ]);
+		$router->get('/nouveau', [ ClientController::class, 'createForm' ]);
+		$router->post('/nouveau', [ ClientController::class, 'store' ]);
+		$router->get('/@id:[0-9]+', [ ClientController::class, 'show' ]);
+		$router->get('/@id:[0-9]+/modifier', [ ClientController::class, 'editForm' ]);
+		$router->post('/@id:[0-9]+/modifier', [ ClientController::class, 'update' ]);
+		$router->post('/@id:[0-9]+/supprimer', [ ClientController::class, 'delete' ]);
 	});
 
 	$router->get('/app/nouvelle-reservation', function() use ($app) {

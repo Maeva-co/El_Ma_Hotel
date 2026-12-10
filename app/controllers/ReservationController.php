@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\Client;
 use app\models\Reservation;
 
 class ReservationController extends BaseController {
@@ -50,17 +51,19 @@ class ReservationController extends BaseController {
 		$user = $this->requireAccess();
 		if ($user === null) return;
 
+		$old = [
+			'client_id' => '',
+			'room_id' => '',
+			'date_start' => date('Y-m-d'),
+			'date_end' => ''
+		];
+
 		$this->renderAppPage('nouvelle-reservation', 'reservations/nouvelle', [
 			'reservation' => null,
 			'rooms' => (new Reservation($this->app->db()))->availableRooms(),
+			'clients' => (new Client($this->app->db()))->all(),
 			'errors' => [],
-			'old' => [
-				'client_name' => '',
-				'client_number' => '',
-				'room_id' => '',
-				'date_start' => date('Y-m-d'),
-				'date_end' => ''
-			]
+			'old' => $old
 		]);
 	}
 
@@ -76,7 +79,8 @@ class ReservationController extends BaseController {
 		$this->save(null, $user);
 	}
 
-	public function editForm(int $id) {
+	public function editForm($id) {
+		$id = (int) $id;
 		$user = $this->requireAccess();
 		if ($user === null) return;
 		if (($user['role'] ?? '') !== 'Gestionnaire') {
@@ -96,10 +100,10 @@ class ReservationController extends BaseController {
 		$this->renderAppPage('nouvelle-reservation', 'reservations/nouvelle', [
 			'reservation' => $reservation,
 			'rooms' => $model->availableRooms($id),
+			'clients' => (new Client($this->app->db()))->all(),
 			'errors' => [],
 			'old' => [
-				'client_name' => $reservation['client_name'],
-				'client_number' => $reservation['client_number'],
+				'client_id' => (string) $reservation['client_id'],
 				'room_id' => (string) $reservation['room_id'],
 				'date_start' => $reservation['date_start'],
 				'date_end' => $reservation['date_end'] ?? ''
@@ -107,7 +111,8 @@ class ReservationController extends BaseController {
 		]);
 	}
 
-	public function update(int $id) {
+	public function update($id) {
+		$id = (int) $id;
 		$user = $this->requireAccess();
 		if ($user === null) return;
 		if (($user['role'] ?? '') !== 'Gestionnaire') {
@@ -123,7 +128,8 @@ class ReservationController extends BaseController {
 		$this->save($id, $user);
 	}
 
-	public function delete(int $id) {
+	public function delete($id) {
+		$id = (int) $id;
 		$user = $this->requireAccess();
 		if ($user === null) return;
 		if (($user['role'] ?? '') !== 'Gestionnaire') {
@@ -148,20 +154,18 @@ class ReservationController extends BaseController {
 
 	private function save(?int $id, array $user): void {
 		$model = new Reservation($this->app->db());
+		$clientModel = new Client($this->app->db());
 		$old = [
-			'client_name' => trim($this->postValue('client_name')),
-			'client_number' => trim($this->postValue('client_number')),
+			'client_id' => trim($this->postValue('client_id')),
 			'room_id' => trim($this->postValue('room_id')),
 			'date_start' => trim($this->postValue('date_start')),
 			'date_end' => trim($this->postValue('date_end'))
 		];
 		$errors = [];
 
-		if ($old['client_name'] === '' || mb_strlen($old['client_name']) > 255) {
-			$errors['client_name'] = 'Le nom du client est requis (255 caractères maximum).';
-		}
-		if ($old['client_number'] === '' || mb_strlen($old['client_number']) > 20) {
-			$errors['client_number'] = 'Le numéro de téléphone est requis (20 caractères maximum).';
+		$clientId = filter_var($old['client_id'], FILTER_VALIDATE_INT);
+		if ($clientId === false || $clientId < 1 || $clientModel->find((int) $clientId) === null) {
+			$errors['client_id'] = 'Choisissez un client valide.';
 		}
 		$roomId = filter_var($old['room_id'], FILTER_VALIDATE_INT);
 		if ($roomId === false) {
@@ -192,6 +196,7 @@ class ReservationController extends BaseController {
 			$this->renderAppPage('nouvelle-reservation', 'reservations/nouvelle', [
 				'reservation' => $reservation,
 				'rooms' => $model->availableRooms($id),
+				'clients' => $clientModel->all(),
 				'errors' => $errors,
 				'old' => $old
 			]);
@@ -200,8 +205,7 @@ class ReservationController extends BaseController {
 
 		$data = [
 			'room_id' => (int) $roomId,
-			'client_name' => $old['client_name'],
-			'client_number' => $old['client_number'],
+			'client_id' => (int) $clientId,
 			'user_id' => (int) $user['id'],
 			'date_start' => $old['date_start'],
 			'date_end' => $dateEnd
