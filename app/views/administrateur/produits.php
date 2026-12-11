@@ -7,13 +7,6 @@ $productCount = array_sum(array_map('count', $productsByCategory));
 ?>
 <section class="page-view page-view-products" data-page-view="produits">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
-		<?php if ($canWrite): ?>
-			<div class="d-flex justify-content-end mb-3">
-				<a class="btn btn-primary btn-sm px-3" href="/app/produits/nouveau">
-					<i class="bi bi-plus-lg me-1"></i>Nouveau produit
-				</a>
-			</div>
-		<?php endif; ?>
 		<form class="toolbar mb-3" method="get" action="/app/produits">
 			<div class="toolbar-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="<?= $h($search ?? '') ?>" placeholder="Rechercher un produit, une catégorie ou un prix"></div>
 			<div class="mb-3">
@@ -32,8 +25,8 @@ $productCount = array_sum(array_map('count', $productsByCategory));
 		<?php if ($productCount === 0): ?>
 			<div class="surface-card empty-state">
 				<i class="bi bi-bag"></i>
-				<strong>Aucun produit à afficher</strong>
-				<span>Les produits apparaîtront ici lorsqu’ils seront ajoutés au catalogue.</span>
+				<strong>Aucun produit ne correspond à vos critères</strong>
+				<span>Modifiez ou réinitialisez la recherche et les filtres pour afficher à nouveau les produits.</span>
 			</div>
 		<?php else: ?>
 			<p class="text-muted small mb-4"><?= $productCount ?> produit(s) dans <?= count($productsByCategory) ?> catégorie(s)</p>

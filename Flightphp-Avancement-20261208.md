@@ -104,13 +104,15 @@ Le prix unitaire est copié dans la ligne pour conserver le prix appliqué, mêm
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 11/12/26 | ETU 2 |
 | Recherche textuelle avec délai de déclenchement | [x] | 11/12/26 | ETU 2 |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Filtres (statut, date, catégorie) | [x] | 11/12/26 | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/26 | ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | 11/12/26 | ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Le formulaire envoie le filtre dans l’adresse sous forme de paramètre HTTP, par exemple `category_id` ou `date`.
+Le contrôleur lit et valide ce paramètre avant de l’envoyer au modèle.
+Le modèle l’ajoute à la requête SQL préparée avec les paramètres de tri et de recherche.
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
 

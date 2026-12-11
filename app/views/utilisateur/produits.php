@@ -40,8 +40,8 @@ $direction = $direction ?? 'asc';
 		<?php if ($productCount === 0): ?>
 			<div class="surface-card empty-state">
 				<i class="bi bi-bag"></i>
-				<strong>Aucun produit à afficher</strong>
-				<span>Les produits apparaîtront ici lorsqu’ils seront ajoutés au catalogue.</span>
+				<strong>Aucun produit ne correspond à vos critères</strong>
+				<span>Modifiez ou réinitialisez la recherche et les filtres pour afficher à nouveau les produits.</span>
 			</div>
 		<?php else: ?>
 			<p class="text-muted small mb-4"><?= $productCount ?> produit(s) dans <?= count($productsByCategory) ?> catégorie(s)</p>

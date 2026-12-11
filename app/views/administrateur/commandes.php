@@ -134,6 +134,8 @@ $sortArrow = static fn(string $column): string => $sort === $column ? ($directio
 									'search' => $search,
 									'status' => $statusFilter,
 									'page' => $i,
+									'sort' => $sort,
+									'direction' => $direction,
 								]) ?>"><?= $i ?></a>
 							</li>
 						<?php endfor; ?>

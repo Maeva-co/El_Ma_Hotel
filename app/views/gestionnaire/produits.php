@@ -38,18 +38,11 @@ $direction = $direction ?? 'asc';
 			</select>
 			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Trier</button>
 		</form>
-		<?php if ($canWrite): ?>
-			<div class="d-flex justify-content-end mb-3">
-				<a class="btn btn-primary btn-sm px-3" href="/app/produits/nouveau">
-					<i class="bi bi-plus-lg me-1"></i>Nouveau produit
-				</a>
-			</div>
-		<?php endif; ?>
 		<?php if ($productCount === 0): ?>
 			<div class="surface-card empty-state">
 				<i class="bi bi-bag"></i>
-				<strong>Aucun produit à afficher</strong>
-				<span>Les produits apparaîtront ici lorsqu’ils seront ajoutés au catalogue.</span>
+				<strong>Aucun produit ne correspond à vos critères</strong>
+				<span>Modifiez ou réinitialisez la recherche et les filtres pour afficher à nouveau les produits.</span>
 			</div>
 		<?php else: ?>
 			<p class="text-muted small mb-4"><?= $productCount ?> produit(s) dans <?= count($productsByCategory) ?> catégorie(s)</p>

@@ -29,7 +29,7 @@ $direction = $direction ?? 'desc';
 $sortUrl = static function (string $column) use ($sort, $direction, $search, $statusFilter): string {
 	$params = [ 'sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc' ];
 	if ($search !== '') $params['search'] = html_entity_decode($search, ENT_QUOTES, 'UTF-8');
-	if ($statusFilter !== '') $params['status'] = $statusFilter;
+	if ($statusFilter !== '') $params['status' ] = $statusFilter;
 	return '/app/commandes?' . http_build_query($params);
 };
 $sortArrow = static fn(string $column): string => $sort === $column ? ($direction === 'asc' ? ' ↑' : ' ↓') : '';
@@ -134,6 +134,8 @@ $sortArrow = static fn(string $column): string => $sort === $column ? ($directio
 									'search' => $search,
 									'status' => $statusFilter,
 									'page' => $i,
+									'sort' => $sort,
+									'direction' => $direction,
 								]) ?>"><?= $i ?></a>
 							</li>
 						<?php endfor; ?>

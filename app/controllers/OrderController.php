@@ -27,11 +27,13 @@ class OrderController extends BaseController {
 		$direction = is_string($directionValue) && $directionValue === 'asc' ? 'asc' : 'desc';
 		$searchValue = $request->query->search ?? '';
 		$search = is_string($searchValue) ? trim($searchValue) : '';
+		$statusValue = $request->query->status ?? '';
+		$statusFilter = is_string($statusValue) && in_array($statusValue, ['draft', 'validated', 'delivered', 'cancelled'], true) ? $statusValue : '';
 
 		$model = new OrderModel($this->app->db());
 		$orders = in_array($user['role'], self::STAFF_ROLES, true)
-			? $model->allWithClient($sort, $direction, $search)
-			: $model->allByUserWithClient((int) $user['id'], $sort, $direction, $search);
+			? $model->allWithClient($sort, $direction, $search, $statusFilter)
+			: $model->allByUserWithClient((int) $user['id'], $sort, $direction, $search, $statusFilter);
 
 		$this->renderPage('commandes', true, 'commandes/liste', [], [
 			'authUser' => $user,
@@ -43,7 +45,7 @@ class OrderController extends BaseController {
 			'sort' => $sort,
 			'direction' => $direction,
 			'search' => $search,
-			'statusFilter' => ''
+			'statusFilter' => $statusFilter
 		]);
 	}
 

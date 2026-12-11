@@ -89,7 +89,16 @@ $flashMessage = $flashMessage ?? null;
 			<div class="sidebar-footnote"><i class="bi bi-stars"></i> L'hospitalité, tout simplement.</div>
 		</aside>
 		<main class="main-content">
-			<div class="page-heading"><div><div class="breadcrumb-line"><a href="/app/tableau-de-bord">Espace de travail</a><i class="bi bi-chevron-right"></i><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></div><h1 class="page-title"><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1><p class="page-subtitle"><?= htmlspecialchars($subtitle, ENT_QUOTES, 'UTF-8') ?></p></div></div>
+			<div class="page-heading d-flex align-items-start justify-content-between gap-3">
+				<div>
+					<div class="breadcrumb-line"><a href="/app/tableau-de-bord">Espace de travail</a><i class="bi bi-chevron-right"></i><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></div>
+					<h1 class="page-title"><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
+					<p class="page-subtitle"><?= htmlspecialchars($subtitle, ENT_QUOTES, 'UTF-8') ?></p>
+				</div>
+				<?php if ($page === 'produits' && in_array($role, ['Gestionnaire', 'Administrateur'], true)): ?>
+					<a class="btn btn-primary btn-sm px-3 mt-2" href="/app/produits/nouveau"><i class="bi bi-plus-lg me-1"></i>Nouveau produit</a>
+				<?php endif; ?>
+			</div>
 			<?php if (is_array($flashMessage)): ?><div class="alert alert-<?= htmlspecialchars($flashMessage['type'] ?? 'info', ENT_QUOTES, 'UTF-8') ?> mb-3" role="status"><?= htmlspecialchars($flashMessage['message'] ?? '', ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
 			<?php include $viewPath; ?>
 		</main>

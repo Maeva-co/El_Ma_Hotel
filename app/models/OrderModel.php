@@ -26,7 +26,7 @@ class OrderModel {
 		return ' ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', "order".id DESC';
 	}
 
-	public function allWithClient(string $sort = 'date', string $direction = 'desc', string $search = ''): array {
+	public function allWithClient(string $sort = 'date', string $direction = 'desc', string $search = '', string $statusFilter = ''): array {
 		$sql = 'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
 				"order".total_amount, "order".created_at, "order".updated_at,
 				client.name AS client_name, client.phone AS client_phone,
@@ -35,13 +35,21 @@ class OrderModel {
 			INNER JOIN client ON client.id = "order".client_id
 			LEFT JOIN order_line ON order_line.order_id = "order".id';
 		$params = [];
+		$where = [];
 		if ($search !== '') {
-			$sql .= ' WHERE (CAST("order".id AS TEXT) LIKE :search
+			$where[] = '(CAST("order".id AS TEXT) LIKE :search
 				OR client.name LIKE :search
 				OR client.phone LIKE :search
 				OR "order".status LIKE :search
 				OR "order".created_at LIKE :search)';
 			$params[':search'] = '%' . $search . '%';
+		}
+		if ($statusFilter !== '') {
+			$where[] = '"order".status = :status';
+			$params[':status'] = $statusFilter;
+		}
+		if ($where !== []) {
+			$sql .= ' WHERE ' . implode(' AND ', $where);
 		}
 		$sql .= ' GROUP BY "order".id' . $this->orderClause($sort, $direction);
 		$statement = $this->db->prepare($sql);
@@ -49,7 +57,7 @@ class OrderModel {
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function allByUserWithClient(int $userId, string $sort = 'date', string $direction = 'desc', string $search = ''): array {
+	public function allByUserWithClient(int $userId, string $sort = 'date', string $direction = 'desc', string $search = '', string $statusFilter = ''): array {
 		$sql = 'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
 				"order".total_amount, "order".created_at, "order".updated_at,
 				client.name AS client_name, client.phone AS client_phone,
@@ -66,6 +74,10 @@ class OrderModel {
 				OR "order".status LIKE :search
 				OR "order".created_at LIKE :search)';
 			$params[':search'] = '%' . $search . '%';
+		}
+		if ($statusFilter !== '') {
+			$sql .= ' AND "order".status = :status';
+			$params[':status'] = $statusFilter;
 		}
 		$sql .= ' GROUP BY "order".id' . $this->orderClause($sort, $direction);
 		$statement = $this->db->prepare($sql);

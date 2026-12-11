@@ -46,7 +46,7 @@ $sortArrow = static fn(string $column): string => $sort === $column ? ($directio
 				</thead>
 				<tbody>
 					<?php if ($products === []): ?>
-						<tr><td colspan="4" class="text-center text-muted py-4"><?= $searchValue === '' ? 'Aucun produit en stock.' : 'Aucun produit trouvé.' ?></td></tr>
+						<tr><td colspan="4" class="text-center text-muted py-4"><?= $searchValue === '' && $dateFilter === '' ? 'Aucun produit en stock.' : 'Aucun produit ne correspond à la recherche ou au filtre sélectionné.' ?></td></tr>
 					<?php else: ?>
 						<?php foreach ($products as $product): ?>
 							<tr>
