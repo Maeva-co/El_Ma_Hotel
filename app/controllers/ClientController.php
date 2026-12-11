@@ -16,7 +16,11 @@ class ClientController extends BaseController {
 		$request = $this->app->request();
 		$searchValue = $request->query->search ?? '';
 		$pageValue = $request->query->page ?? 1;
+		$sortValue = $request->query->sort ?? 'name';
+		$directionValue = $request->query->direction ?? 'asc';
 		$search = is_string($searchValue) ? trim($searchValue) : '';
+		$sort = is_string($sortValue) && in_array($sortValue, ['name', 'phone', 'reservations'], true) ? $sortValue : 'name';
+		$direction = is_string($directionValue) && $directionValue === 'desc' ? 'desc' : 'asc';
 		$page = max(1, filter_var($pageValue, FILTER_VALIDATE_INT) ?: 1);
 		$perPage = 10;
 		$model = new ClientModel($this->app->db());
@@ -25,8 +29,10 @@ class ClientController extends BaseController {
 		$page = min($page, $totalPages);
 
 		$this->renderClientPage('clients/liste', [
-			'clients' => $model->paginate($page, $perPage, $search),
+			'clients' => $model->paginate($page, $perPage, $search, $sort, $direction),
 			'search' => $search,
+			'sort' => $sort,
+			'direction' => $direction,
 			'page' => $page,
 			'totalPages' => $totalPages,
 			'total' => $total,

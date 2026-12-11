@@ -3,6 +3,14 @@ $h = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
 $searchValue = is_string($search ?? null) ? $search : '';
 $search = $h($searchValue);
 $products = $products ?? [];
+$sort = $sort ?? 'name';
+$direction = $direction ?? 'asc';
+$sortUrl = static function (string $column) use ($searchValue, $sort, $direction): string {
+	$params = [ 'sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc' ];
+	if ($searchValue !== '') $params['search'] = $searchValue;
+	return '/app/stocks?' . http_build_query($params);
+};
+$sortArrow = static fn(string $column): string => $sort === $column ? ($direction === 'asc' ? ' ↑' : ' ↓') : '';
 ?>
 <section class="page-view page-view-stocks" data-page-view="stocks">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
@@ -16,6 +24,8 @@ $products = $products ?? [];
 				<i class="bi bi-search"></i>
 				<input class="form-control" type="search" name="search" value="<?= $search ?>" placeholder="Rechercher un produit ou une catégorie">
 			</div>
+			<input type="hidden" name="sort" value="<?= $h($sort) ?>">
+			<input type="hidden" name="direction" value="<?= $h($direction) ?>">
 			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Rechercher</button>
 			<?php if ($searchValue !== ''): ?>
 				<a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/stocks">Réinitialiser</a>
@@ -24,7 +34,12 @@ $products = $products ?? [];
 		<div class="table-wrap">
 			<table class="table">
 				<thead>
-					<tr><th>Produit</th><th>Catégorie</th><th>Quantité en stock</th><th>Dernier arrivage</th></tr>
+					<tr>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('name')) ?>">Produit<?= $sortArrow('name') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('category')) ?>">Catégorie<?= $sortArrow('category') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('quantity')) ?>">Quantité en stock<?= $sortArrow('quantity') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('date')) ?>">Dernier arrivage<?= $sortArrow('date') ?></a></th>
+					</tr>
 				</thead>
 				<tbody>
 					<?php if ($products === []): ?>

@@ -3,9 +3,25 @@ $h = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
 $categories = $categories ?? [];
 $productsByCategory = $productsByCategory ?? [];
 $productCount = array_sum(array_map('count', $productsByCategory));
+$sort = $sort ?? 'name';
+$direction = $direction ?? 'asc';
 ?>
 <section class="page-view page-view-products" data-page-view="produits">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
+		<form class="d-flex flex-wrap justify-content-end gap-2 mb-3" method="get" action="/app/produits">
+			<label class="visually-hidden" for="productSort">Trier par</label>
+			<select class="form-select form-select-sm" id="productSort" name="sort">
+				<option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Nom</option>
+				<option value="price" <?= $sort === 'price' ? 'selected' : '' ?>>Prix</option>
+				<option value="category" <?= $sort === 'category' ? 'selected' : '' ?>>Catégorie</option>
+			</select>
+			<label class="visually-hidden" for="productDirection">Sens du tri</label>
+			<select class="form-select form-select-sm" id="productDirection" name="direction">
+				<option value="asc" <?= $direction === 'asc' ? 'selected' : '' ?>>Croissant</option>
+				<option value="desc" <?= $direction === 'desc' ? 'selected' : '' ?>>Décroissant</option>
+			</select>
+			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Trier</button>
+		</form>
 		<?php if ($productCount === 0): ?>
 			<div class="surface-card empty-state">
 				<i class="bi bi-bag"></i>

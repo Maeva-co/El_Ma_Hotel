@@ -12,7 +12,16 @@ class StockModel {
 		$this->db = $db;
 	}
 
-	public function getProductsInStock(string $search = ''): array {
+	public function getProductsInStock(string $search = '', string $sort = 'name', string $direction = 'asc'): array {
+		$allowedSorts = [
+			'name' => 'product.name COLLATE NOCASE',
+			'category' => 'category.label COLLATE NOCASE',
+			'quantity' => 'SUM(stock.quantity)',
+			'date' => 'MAX(stock.entry_date)'
+		];
+		$orderColumn = $allowedSorts[$sort] ?? $allowedSorts['name'];
+		$orderDirection = $direction === 'desc' ? 'DESC' : 'ASC';
+
 		$sql = 'SELECT product.id, product.name, category.label AS category,
 				SUM(stock.quantity) AS quantity, MAX(stock.entry_date) AS last_entry
 			FROM product
@@ -25,7 +34,7 @@ class StockModel {
 		}
 		$sql .= ' GROUP BY product.id
 			HAVING SUM(stock.quantity) > 0
-			ORDER BY product.name COLLATE NOCASE, product.id';
+			ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', product.id';
 
 		$statement = $this->db->prepare($sql);
 		$statement->execute($params);

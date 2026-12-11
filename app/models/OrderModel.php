@@ -11,37 +11,46 @@ class OrderModel {
 		$this->db = $db;
 	}
 
-	public function allWithClient(): array {
-		$statement = $this->db->query(
-			'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
+	private function orderClause(string $sort, string $direction): string {
+		$allowedSorts = [
+			'id' => '"order".id',
+			'client' => 'client.name COLLATE NOCASE',
+			'phone' => 'client.phone',
+			'lines' => 'COUNT(order_line.id)',
+			'total' => '"order".total_amount',
+			'status' => '"order".status',
+			'date' => '"order".created_at'
+		];
+		$orderColumn = $allowedSorts[$sort] ?? $allowedSorts['date'];
+		$orderDirection = $direction === 'asc' ? 'ASC' : 'DESC';
+		return ' ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', "order".id DESC';
+	}
+
+	public function allWithClient(string $sort = 'date', string $direction = 'desc'): array {
+		$sql = 'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
 				"order".total_amount, "order".created_at, "order".updated_at,
 				client.name AS client_name, client.phone AS client_phone,
 				COUNT(order_line.id) AS line_count
 			FROM "order"
 			INNER JOIN client ON client.id = "order".client_id
 			LEFT JOIN order_line ON order_line.order_id = "order".id
-			GROUP BY "order".id
-			ORDER BY "order".created_at DESC, "order".id DESC'
-		);
-
+			GROUP BY "order".id' . $this->orderClause($sort, $direction);
+		$statement = $this->db->query($sql);
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function allByUserWithClient(int $userId): array {
-		$statement = $this->db->prepare(
-			'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
+	public function allByUserWithClient(int $userId, string $sort = 'date', string $direction = 'desc'): array {
+		$sql = 'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
 				"order".total_amount, "order".created_at, "order".updated_at,
 				client.name AS client_name, client.phone AS client_phone,
 				COUNT(order_line.id) AS line_count
 			FROM "order"
 			INNER JOIN client ON client.id = "order".client_id
 			LEFT JOIN order_line ON order_line.order_id = "order".id
-			WHERE "order".user_id = ?
-			GROUP BY "order".id
-			ORDER BY "order".created_at DESC, "order".id DESC'
-		);
-		$statement->execute([ $userId ]);
-
+			WHERE "order".user_id = :userId
+			GROUP BY "order".id' . $this->orderClause($sort, $direction);
+		$statement = $this->db->prepare($sql);
+		$statement->execute([':userId' => $userId]);
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 

@@ -15,15 +15,29 @@ class ProductController extends BaseController {
 		$user = $this->requireAccess(self::READ_ROLES);
 		if ($user === null) return;
 
+		$sortValue = $this->app->request()->query->sort ?? 'name';
+		$directionValue = $this->app->request()->query->direction ?? 'asc';
+		$sort = is_string($sortValue) && in_array($sortValue, ['name', 'price', 'category'], true) ? $sortValue : 'name';
+		$direction = is_string($directionValue) && $directionValue === 'desc' ? 'desc' : 'asc';
+
 		$categories = (new CategoryModel($this->app->db()))->all();
 		$productsByCategory = [];
-		foreach ((new ProductModel($this->app->db()))->all() as $product) {
+		foreach ((new ProductModel($this->app->db()))->all($sort, $direction) as $product) {
 			$productsByCategory[(int) $product['category_id']][] = $product;
+		}
+
+		if ($sort === 'category') {
+			usort($categories, static function (array $first, array $second) use ($direction): int {
+				$result = strcasecmp((string) $first['label'], (string) $second['label']);
+				return $direction === 'desc' ? -$result : $result;
+			});
 		}
 
 		$this->renderProductPage('produits/liste', [
 			'categories' => $categories,
 			'productsByCategory' => $productsByCategory,
+			'sort' => $sort,
+			'direction' => $direction,
 			'canWrite' => in_array($user['role'] ?? '', self::WRITE_ROLES, true)
 		]);
 	}

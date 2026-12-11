@@ -40,9 +40,9 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 11/12/26 |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
+| 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
+| 3 | Tri, recherche et filtres | En cours | … |
+| 4 | Formulaires complets | En cours | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
@@ -102,7 +102,7 @@ Le prix unitaire est copié dans la ligne pour conserver le prix appliqué, mêm
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 11/12/26 | ETU 2 |
 | Recherche textuelle avec délai de déclenchement | [ ] | … | … |
 | Filtres (statut, date, catégorie) | [ ] | … | … |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
@@ -233,7 +233,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 3 | GitHub Copilot | Génération du tri SQL et des menus/liens de tri pour les produits et stocks | Syntaxe PHP vérifiée avec php -l | Colonnes et directions validées côté serveur avant intégration |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -260,7 +260,7 @@ Une ligne par séance de travail.
 | 11/12/26 | 10 mn | Conception de stock et mise à jour données |  |  |
 | 11/12/26 | 20 mn | Liste des produits en stock |  |  |
 | 11/12/26 | 20 mn | Formulaire d'arrivage d'un produit | … | … |
-| 11/12/26 | … | … | … | … |
+| 11/12/26 | 40 mn | Implémentation du tri SQL pour les produits et les stocks, avec menus et en-têtes triables | Recherche textuelle et filtres |  |
 | 11/12/26 | … | … | … | … |
 
 ---

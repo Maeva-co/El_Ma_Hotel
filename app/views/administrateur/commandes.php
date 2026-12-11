@@ -23,6 +23,16 @@ $statusBadges = [
 	'delivered' => 'bg-success-subtle text-success-emphasis',
 	'cancelled' => 'bg-danger-subtle text-danger-emphasis',
 ];
+
+$sort = $sort ?? 'date';
+$direction = $direction ?? 'desc';
+$sortUrl = static function (string $column) use ($sort, $direction, $search, $statusFilter): string {
+	$params = [ 'sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc' ];
+	if ($search !== '') $params['search'] = html_entity_decode($search, ENT_QUOTES, 'UTF-8');
+	if ($statusFilter !== '') $params['status'] = $statusFilter;
+	return '/app/commandes?' . http_build_query($params);
+};
+$sortArrow = static fn(string $column): string => $sort === $column ? ($direction === 'asc' ? ' ↑' : ' ↓') : '';
 ?>
 <section class="page-view page-view-orders" data-page-view="commandes">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
@@ -32,6 +42,8 @@ $statusBadges = [
 					<i class="bi bi-search"></i>
 					<input class="form-control" type="search" name="search" value="<?= $search ?>" placeholder="Rechercher un client, téléphone, n° commande…">
 				</div>
+				<input type="hidden" name="sort" value="<?= $h($sort) ?>">
+				<input type="hidden" name="direction" value="<?= $h($direction) ?>">
 				<select class="form-select" name="status" aria-label="Filtrer par statut" style="max-width:180px">
 					<option value="">Tous les statuts</option>
 					<?php foreach ($statusLabels as $code => $label): ?>
@@ -51,13 +63,13 @@ $statusBadges = [
 			<table class="table">
 				<thead>
 					<tr>
-						<th>Commande</th>
-						<th>Client</th>
-						<th>Téléphone</th>
-						<th>Articles</th>
-						<th>Total</th>
-						<th>Statut</th>
-						<th>Date</th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('id')) ?>">Commande<?= $sortArrow('id') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('client')) ?>">Client<?= $sortArrow('client') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('phone')) ?>">Téléphone<?= $sortArrow('phone') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('lines')) ?>">Articles<?= $sortArrow('lines') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('total')) ?>">Total<?= $sortArrow('total') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('status')) ?>">Statut<?= $sortArrow('status') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('date')) ?>">Date<?= $sortArrow('date') ?></a></th>
 						<th>Actions</th>
 					</tr>
 				</thead>
