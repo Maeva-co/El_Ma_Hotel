@@ -28,7 +28,7 @@ class ProductModel {
 				product.price, product.image, category.label AS category_label
 			FROM product
 			INNER JOIN category ON category.id = product.category_id';
-		$where = [];
+		$where = ['product.deleted_at IS NULL'];
 		if ($search !== '') {
 			$where[] = '(product.name LIKE :search
 				OR product.description LIKE :search
@@ -57,7 +57,7 @@ class ProductModel {
 				product.price, product.image, category.label AS category_label
 			FROM product
 			INNER JOIN category ON category.id = product.category_id
-			WHERE product.id = ?
+			WHERE product.id = ? AND product.deleted_at IS NULL
 			LIMIT 1'
 		);
 		$statement->execute([ $id ]);
@@ -100,5 +100,20 @@ class ProductModel {
 		if ($statement->rowCount() === 0 && $this->find($id) === null) {
 			throw new \RuntimeException('Produit introuvable.');
 		}
+	}
+
+	public function delete(int $id): void {
+		$statement = $this->db->prepare("UPDATE product SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL");
+		$statement->execute([ $id ]);
+		if ($statement->rowCount() !== 1) throw new \RuntimeException('Produit introuvable.');
+	}
+
+	public function forceDelete(int $id): void {
+		$linked = $this->db->prepare('SELECT EXISTS(SELECT 1 FROM order_line WHERE product_id = ?)');
+		$linked->execute([ $id ]);
+		if ((bool) $linked->fetchColumn()) throw new \RuntimeException('Produit lié à une commande.');
+		$statement = $this->db->prepare('DELETE FROM product WHERE id = ?');
+		$statement->execute([ $id ]);
+		if ($statement->rowCount() !== 1) throw new \RuntimeException('Produit introuvable.');
 	}
 }

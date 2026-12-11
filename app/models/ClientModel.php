@@ -13,10 +13,10 @@ class ClientModel {
 	}
 
 	public function count(string $search = ''): int {
-		$sql = 'SELECT COUNT(*) FROM client';
+		$sql = 'SELECT COUNT(*) FROM client WHERE deleted_at IS NULL';
 		$params = [];
 		if ($search !== '') {
-			$sql .= ' WHERE name LIKE :search OR phone LIKE :search';
+			$sql .= ' AND (name LIKE :search OR phone LIKE :search)';
 			$params[':search'] = '%' . $search . '%';
 		}
 
@@ -36,10 +36,11 @@ class ClientModel {
 
 		$sql = 'SELECT client.id, client.name, client.phone, COUNT(reservation.id) AS reservation_count
 			FROM client
-			LEFT JOIN reservation ON reservation.client_id = client.id';
+			LEFT JOIN reservation ON reservation.client_id = client.id AND reservation.deleted_at IS NULL
+			WHERE client.deleted_at IS NULL';
 		$params = [];
 		if ($search !== '') {
-			$sql .= ' WHERE client.name LIKE :search OR client.phone LIKE :search';
+			$sql .= ' AND (client.name LIKE :search OR client.phone LIKE :search)';
 			$params[':search'] = '%' . $search . '%';
 		}
 		$sql .= ' GROUP BY client.id ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', client.id
@@ -58,7 +59,7 @@ class ClientModel {
 
 	public function all(): array {
 		$statement = $this->db->query(
-			'SELECT id, name, phone FROM client ORDER BY name COLLATE NOCASE, id'
+			'SELECT id, name, phone FROM client WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE, id'
 		);
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
@@ -68,8 +69,8 @@ class ClientModel {
 		$statement = $this->db->prepare(
 			'SELECT client.id, client.name, client.phone, COUNT(reservation.id) AS reservation_count
 			FROM client
-			LEFT JOIN reservation ON reservation.client_id = client.id
-			WHERE client.id = ?
+			LEFT JOIN reservation ON reservation.client_id = client.id AND reservation.deleted_at IS NULL
+			WHERE client.id = ? AND client.deleted_at IS NULL
 			GROUP BY client.id
 			LIMIT 1'
 		);
@@ -86,7 +87,7 @@ class ClientModel {
 			FROM reservation
 			INNER JOIN room ON room.id = reservation.room_id
 			INNER JOIN room_type ON room_type.id = room.room_type_id
-			WHERE reservation.client_id = ?
+			WHERE reservation.client_id = ? AND reservation.deleted_at IS NULL
 			ORDER BY reservation.date_start DESC, reservation.id DESC'
 		);
 		$statement->execute([ $clientId ]);
@@ -96,7 +97,7 @@ class ClientModel {
 
 	public function hasReservations(int $id): bool {
 		$statement = $this->db->prepare(
-			'SELECT EXISTS(SELECT 1 FROM reservation WHERE client_id = ?)'
+			'SELECT EXISTS(SELECT 1 FROM reservation WHERE client_id = ? AND deleted_at IS NULL)'
 		);
 		$statement->execute([ $id ]);
 
@@ -124,11 +125,14 @@ class ClientModel {
 	}
 
 	public function delete(int $id): void {
+		$statement = $this->db->prepare("UPDATE client SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL");
+		$statement->execute([ $id ]);
+		if ($statement->rowCount() !== 1) throw new \RuntimeException('Client introuvable.');
+	}
+
+	public function forceDelete(int $id): void {
 		$statement = $this->db->prepare('DELETE FROM client WHERE id = ?');
 		$statement->execute([ $id ]);
-
-		if ($statement->rowCount() !== 1) {
-			throw new \RuntimeException('Client introuvable.');
-		}
+		if ($statement->rowCount() !== 1) throw new \RuntimeException('Client introuvable.');
 	}
 }

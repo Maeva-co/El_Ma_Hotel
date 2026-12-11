@@ -41,9 +41,9 @@
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 11/12/26 |
 | 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
-| 3 | Tri, recherche et filtres | En cours | … |
+| 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | En cours | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 5 | Suppression logique et suppression définitive | En cours| … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -134,15 +134,17 @@ J'ai fait 21 lignes mais il y a a peine une seconde pendant la recherche.
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+Les suppressions normales utilisent `deleted_at` et restent masquées dans les listes.
+Les clients restent bloqués tant qu’une réservation active existe.
+Les produits liés à des lignes de commande ne peuvent pas être supprimés définitivement ; les commandes utilisent le cascade SQL des lignes lors d’une suppression physique.
 
 ---
 
@@ -267,7 +269,13 @@ Une ligne par séance de travail.
 | 11/12/26 | 60 mn | Implémentation du tri pour les listes |  | J'ai rarement fait une fonctionnalite de tri dans une application |
 | 11/12/26 | 20 mn | Modification des recherches pour avoir un delai de declenchement |  |  |
 | 11/12/26 | 50 mn | Ajout des filtres dans produits et stocks |  |  |
+| 11/12/26 | 10 mn | Champ deleted_at dans les tables concernes |  |  |
+| 11/12/26 | 15 mn | Modification des fonctions de suppression pour utiliser deleted_at au lieu de supprimer définitivement les lignes|  |  |
+| 11/12/26 | 20 mn | Adaptation des listes pour exclure les éléments supprimés |  |  |
+| 11/12/26 | 20 mn | Adaptation des recherches pour exclure les éléments supprimés |  |  |
+| 11/12/26 | 15 mn | Restriction de la suppression définitive aux administrateurs |  |  |
 | 11/12/26 | … | … | … | … |
+
 
 ---
 

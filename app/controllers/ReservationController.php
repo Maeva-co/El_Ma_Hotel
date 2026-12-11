@@ -152,6 +152,28 @@ class ReservationController extends BaseController {
 		$this->app->redirect('/app/reservations');
 	}
 
+	public function forceDelete($id): void {
+		$id = (int) $id;
+		$user = $_SESSION['hotel_user'] ?? null;
+		if (!is_array($user) || ($user['role'] ?? '') !== 'Administrateur') {
+			$this->app->response()->status(403);
+			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
+			return;
+		}
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/app/reservations');
+			return;
+		}
+		try {
+			(new ReservationModel($this->app->db()))->forceDelete($id);
+			$this->setFlash('success', 'La réservation a été supprimée définitivement.');
+		} catch (\Throwable $exception) {
+			$this->setFlash('danger', 'Suppression définitive impossible.');
+		}
+		$this->app->redirect('/app/reservations');
+	}
+
 	private function save(?int $id, array $user): void {
 		$model = new ReservationModel($this->app->db());
 		$clientModel = new ClientModel($this->app->db());

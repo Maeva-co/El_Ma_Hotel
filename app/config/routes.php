@@ -89,6 +89,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/@id:[0-9]+/modifier', [ReservationController::class, 'editForm']);
 		$router->post('/@id:[0-9]+/modifier', [ReservationController::class, 'update']);
 		$router->post('/@id:[0-9]+/supprimer', [ReservationController::class, 'delete']);
+		$router->post('/@id:[0-9]+/supprimer-definitivement', [ReservationController::class, 'forceDelete']);
 	});
 
 	$router->group('/app/clients', function (Router $router) {
@@ -99,6 +100,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/@id:[0-9]+/modifier', [ClientController::class, 'editForm']);
 		$router->post('/@id:[0-9]+/modifier', [ClientController::class, 'update']);
 		$router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'delete']);
+		$router->post('/@id:[0-9]+/supprimer-definitivement', [ClientController::class, 'forceDelete']);
 	});
 
 	$router->group('/app/produits', function(Router $router) {
@@ -108,6 +110,8 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/@id:[0-9]+', [ ProductController::class, 'show' ]);
 		$router->get('/@id:[0-9]+/modifier', [ ProductController::class, 'editForm' ]);
 		$router->post('/@id:[0-9]+/modifier', [ ProductController::class, 'update' ]);
+		$router->post('/@id:[0-9]+/supprimer', [ ProductController::class, 'delete' ]);
+		$router->post('/@id:[0-9]+/supprimer-definitivement', [ ProductController::class, 'forceDelete' ]);
 	});
 
 	$router->group('/app/stocks', function(Router $router) {
@@ -128,5 +132,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/@id:[0-9]+/modifier', [OrderController::class, 'editForm']);
 		$router->post('/@id:[0-9]+/modifier', [OrderController::class, 'update']);
 		$router->post('/@id:[0-9]+/modifier-statut', [OrderController::class, 'updateStatus']);
+		$router->post('/@id:[0-9]+/supprimer', [OrderController::class, 'delete']);
+		$router->post('/@id:[0-9]+/supprimer-definitivement', [OrderController::class, 'forceDelete']);
 	});
 }, [SecurityHeadersMiddleware::class]);

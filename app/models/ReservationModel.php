@@ -26,9 +26,10 @@ class ReservationModel {
 		$sql = 'SELECT COUNT(*) FROM reservation
 			INNER JOIN client ON client.id = reservation.client_id
 			INNER JOIN room ON room.id = reservation.room_id
-			INNER JOIN user ON user.id = reservation.user_id';
+			INNER JOIN user ON user.id = reservation.user_id
+			WHERE reservation.deleted_at IS NULL';
 		if ($where !== []) {
-			$sql .= ' WHERE ' . implode(' AND ', $where);
+			$sql .= ' AND ' . implode(' AND ', $where);
 		}
 		$statement = $this->db->prepare($sql);
 		$statement->execute($params);
@@ -53,9 +54,10 @@ class ReservationModel {
 			INNER JOIN client ON client.id = reservation.client_id
 			INNER JOIN room ON room.id = reservation.room_id
 			INNER JOIN room_type ON room_type.id = room.room_type_id
-			INNER JOIN user ON user.id = reservation.user_id';
+			INNER JOIN user ON user.id = reservation.user_id
+			WHERE reservation.deleted_at IS NULL';
 		if ($where !== []) {
-			$sql .= ' WHERE ' . implode(' AND ', $where);
+			$sql .= ' AND ' . implode(' AND ', $where);
 		}
 		$sql .= ' ORDER BY reservation.date_start DESC, reservation.id DESC LIMIT :limit OFFSET :offset';
 		$statement = $this->db->prepare($sql);
@@ -74,7 +76,7 @@ class ReservationModel {
 			FROM reservation
 			INNER JOIN client ON client.id = reservation.client_id
 			INNER JOIN room ON room.id = reservation.room_id
-			WHERE reservation.id = ? LIMIT 1');
+			WHERE reservation.id = ? AND reservation.deleted_at IS NULL LIMIT 1');
 		$statement->execute([ $id ]);
 		$row = $statement->fetch(PDO::FETCH_ASSOC);
 		return $row === false ? null : $row;
@@ -204,7 +206,7 @@ class ReservationModel {
 			if ($current === null) {
 				throw new \RuntimeException('Réservation introuvable.');
 			}
-			$statement = $this->db->prepare('DELETE FROM reservation WHERE id = ?');
+			$statement = $this->db->prepare("UPDATE reservation SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL");
 			$statement->execute([ $id ]);
 			$this->refreshRoomStatus((int) $current['room_id']);
 			$this->db->commit();
@@ -212,6 +214,12 @@ class ReservationModel {
 			$this->db->rollBack();
 			throw $exception;
 		}
+	}
+
+	public function forceDelete(int $id): void {
+		$statement = $this->db->prepare('DELETE FROM reservation WHERE id = ?');
+		$statement->execute([ $id ]);
+		if ($statement->rowCount() !== 1) throw new \RuntimeException('Réservation introuvable.');
 	}
 
 	private function setReservedStatus(int $roomId): void {
