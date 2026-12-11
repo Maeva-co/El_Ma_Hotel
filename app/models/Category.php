@@ -19,4 +19,12 @@ class Category {
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
+
+	public function find(int $id): ?array {
+		$statement = $this->db->prepare('SELECT id, label FROM category WHERE id = ? LIMIT 1');
+		$statement->execute([ $id ]);
+		$category = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return $category === false ? null : $category;
+	}
 }

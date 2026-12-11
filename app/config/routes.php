@@ -101,6 +101,11 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('/app/produits', function(Router $router) {
 		$router->get('', [ ProductController::class, 'index' ]);
+		$router->get('/nouveau', [ ProductController::class, 'createForm' ]);
+		$router->post('/nouveau', [ ProductController::class, 'store' ]);
+		$router->get('/@id:[0-9]+', [ ProductController::class, 'show' ]);
+		$router->get('/@id:[0-9]+/modifier', [ ProductController::class, 'editForm' ]);
+		$router->post('/@id:[0-9]+/modifier', [ ProductController::class, 'update' ]);
 	});
 
 	$router->get('/app/nouvelle-reservation', function() use ($app) {

@@ -6,6 +6,8 @@ use PDO;
 
 class Product {
 
+	public const DEFAULT_IMAGE = 'serviette.jpg';
+
 	private PDO $db;
 
 	public function __construct(PDO $db) {
@@ -22,5 +24,56 @@ class Product {
 		);
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function find(int $id): ?array {
+		$statement = $this->db->prepare(
+			'SELECT product.id, product.category_id, product.name, product.description,
+				product.price, product.image, category.label AS category_label
+			FROM product
+			INNER JOIN category ON category.id = product.category_id
+			WHERE product.id = ?
+			LIMIT 1'
+		);
+		$statement->execute([ $id ]);
+		$product = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return $product === false ? null : $product;
+	}
+
+	public function create(array $data): int {
+		$statement = $this->db->prepare(
+			'INSERT INTO product (category_id, name, description, price, image)
+			VALUES (?, ?, ?, ?, ?)'
+		);
+		$statement->execute([
+			$data['category_id'],
+			$data['name'],
+			$data['description'],
+			$data['price'],
+			self::DEFAULT_IMAGE
+		]);
+
+		return (int) $this->db->lastInsertId();
+	}
+
+	public function update(int $id, array $data): void {
+		$statement = $this->db->prepare(
+			'UPDATE product
+			SET category_id = ?, name = ?, description = ?, price = ?, image = ?
+			WHERE id = ?'
+		);
+		$statement->execute([
+			$data['category_id'],
+			$data['name'],
+			$data['description'],
+			$data['price'],
+			self::DEFAULT_IMAGE,
+			$id
+		]);
+
+		if ($statement->rowCount() === 0 && $this->find($id) === null) {
+			throw new \RuntimeException('Produit introuvable.');
+		}
 	}
 }

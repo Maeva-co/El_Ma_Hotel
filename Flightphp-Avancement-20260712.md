@@ -220,17 +220,23 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 07/12/26 | choix du projet | 20mn |  |  |
-| 07/12/26 | conception base | 15mn |  |  |
-| 07/12/26 | initialisation git | 1mn |  |  |
-| 07/12/26 | squelette du projet | 2mn |  |  |
-| 08/12/26 | connexion | 5mn |  |  |
-| 08/12/26 | inscription | 7mn |  | erreur de syntaxe |
-| 08/12/26 | acceuil (site vitrine) | 10mn |  |  |
-| 08/12/26 | liste des chambres delon la categorie | 20mn |  |  |
-| 08/12/26 | liste des reservations | 10mn |  |  |
-| 08/12/26 | modifier les reservations | 8mn |  |  |
-| 08/12/26 | annuler (supprimer) les reservations | 8mn | trouver le probleme | confirm() ne marche pas |
+| 07/12/26 | 20 mn | Choix du projet | | |
+| 07/12/26 | 25 mn | Conception base | | |
+| 07/12/26 | 1 mn | Initialisation git | | |
+| 07/12/26 | 2 mn | Squelette du projet | | |
+| 08/12/26 | 15 mn | Connexion | | |
+| 08/12/26 | 20 mn | Inscription | | Erreur de syntaxe |
+| 08/12/26 | 30 mn | Accueil (site vitrine) | | |
+| 08/12/26 | 15 mn | Liste des chambres selon la catégorie | | |
+| 08/12/26 | 15 mn | Liste des réservations | | |
+| 08/12/26 | 10 mn | Modifier les réservations | | |
+| 08/12/26 | 20 mn | Annuler (supprimer) les réservations | Trouver le problème | `confirm()` ne marche pas |
+| 10/12/26 | 5 mn | Ajouter une table dédiée pour les clients et mettre à jour la table reservation | | |
+| 10/12/26 | 3 mn | Faire l'import des données et mettre à jour el_ma_hotel.db  | | |
+| 10/12/26 | 15 mn | Liste des clients | | |
+| 10/12/26 | 15 mn | Détail d'un client | | |
+| 10/12/26 | 10 mn | Modifier les clients | | |
+| 10/12/26 | 10 mn | Supprimer les clients | | |
 
 ---
 

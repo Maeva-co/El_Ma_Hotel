@@ -493,7 +493,21 @@
 				: "";
 			setHeading(heading[0], heading[1], action);
 		} else if (currentPage === "produits") {
-			setHeading("Produits", "Consultez les produits proposés par l’hôtel, classés par catégorie.");
+			const productPage = document.querySelector("[data-product-view]");
+			const productView = productPage ? productPage.getAttribute("data-product-view") : "list";
+			const headings = {
+				list: ["Produits", "Consultez les produits proposés par l’hôtel, classés par catégorie."],
+				detail: ["Détail du produit", "Consultez les informations de ce produit."],
+				create: ["Nouveau produit", "Ajoutez un produit au catalogue de l’hôtel."],
+				edit: ["Modifier le produit", "Mettez à jour les informations du produit."],
+				"not-found": ["Produit introuvable", "Ce produit n’existe pas ou a été retiré du catalogue."]
+			};
+			const heading = headings[productView] || headings["not-found"];
+			const canWrite = auth.role === "Gestionnaire" || auth.role === "Administrateur";
+			const action = productView === "list" && canWrite
+				? '<a class="btn btn-primary" href="/app/produits/nouveau"><i class="bi bi-plus-lg me-2"></i>Nouveau produit</a>'
+				: "";
+			setHeading(heading[0], heading[1], action);
 		} else if (currentPage === "chambres") {
 			renderRooms();
 		} else if (["types-de-chambre", "etages", "statuts", "mobilier"].indexOf(currentPage) !== -1) {

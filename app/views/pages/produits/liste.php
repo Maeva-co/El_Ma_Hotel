@@ -4,7 +4,7 @@ $categories = $categories ?? [];
 $productsByCategory = $productsByCategory ?? [];
 $productCount = array_sum(array_map('count', $productsByCategory));
 ?>
-<section class="page-view page-view-products" data-page-view="produits">
+<section class="page-view page-view-products" data-page-view="produits" data-product-view="list">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
 		<?php if ($productCount === 0): ?>
 			<div class="surface-card empty-state">
@@ -29,19 +29,22 @@ $productCount = array_sum(array_map('count', $productsByCategory));
 							if ($imageName === '' || $imageName === '.') $imageName = 'serviette.jpg';
 							?>
 							<div class="col-sm-6 col-xl-4">
-								<article class="product-card surface-card h-100">
-									<img class="product-card-image" src="/assets/images/<?= rawurlencode($imageName) ?>" alt="<?= $h($product['name']) ?>" loading="lazy">
-									<div class="p-3">
-										<div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-											<span class="product-category"><?= $h($product['category_label']) ?></span>
-											<strong class="product-price"><?= number_format((int) $product['price'], 0, ',', ' ') ?> MGA</strong>
+								<a class="product-card-link" href="/app/produits/<?= (int) $product['id'] ?>">
+									<article class="product-card surface-card h-100">
+										<img class="product-card-image" src="/assets/images/<?= rawurlencode($imageName) ?>" alt="<?= $h($product['name']) ?>" loading="lazy">
+										<div class="p-3">
+											<div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+												<span class="product-category"><?= $h($product['category_label']) ?></span>
+												<strong class="product-price"><?= number_format((int) $product['price'], 0, ',', ' ') ?> MGA</strong>
+											</div>
+											<h3 class="h6 mb-2"><?= $h($product['name']) ?></h3>
+											<?php if (!empty($product['description'])): ?>
+												<p class="text-muted small mb-3"><?= $h($product['description']) ?></p>
+											<?php endif; ?>
+											<span class="product-card-more">Voir le détail <i class="bi bi-arrow-right"></i></span>
 										</div>
-										<h3 class="h6 mb-2"><?= $h($product['name']) ?></h3>
-										<?php if (!empty($product['description'])): ?>
-											<p class="text-muted small mb-0"><?= $h($product['description']) ?></p>
-										<?php endif; ?>
-									</div>
-								</article>
+									</article>
+								</a>
 							</div>
 						<?php endforeach; ?>
 					</div>

@@ -248,7 +248,13 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 10/12/26 | 10 mn | Réflexion et création des tables product et category | | |
+| 10/12/26 | 10 mn | Trouver des données cohérentes et images | | |
+| 10/12/26 | 20 mn | Liste des produits selon leurs catégories | | |
+| 10/12/26 | 17 mn | Détail des produits | | |
+| 10/12/26 | 15 mn | Création des produits | | |
+| 10/12/26 | 15 mn | Modification des produits | | |
+| 10/12/26 | … | … | … | … |
 
 ---
 
