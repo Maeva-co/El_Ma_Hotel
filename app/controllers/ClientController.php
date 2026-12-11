@@ -137,6 +137,24 @@ class ClientController extends BaseController {
 		$this->app->redirect('/app/clients');
 	}
 
+	public function forceDelete($id): void {
+		$id = (int) $id;
+		$user = $this->requireAccess([ 'Administrateur' ]);
+		if ($user === null) return;
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/app/clients');
+			return;
+		}
+		try {
+			(new ClientModel($this->app->db()))->forceDelete($id);
+			$this->setFlash('success', 'Le client a été supprimé définitivement.');
+		} catch (PDOException | \RuntimeException $exception) {
+			$this->setFlash('danger', 'Suppression définitive impossible.');
+		}
+		$this->app->redirect('/app/clients');
+	}
+
 	private function save(?int $id): void {
 		$model = new ClientModel($this->app->db());
 		$old = [

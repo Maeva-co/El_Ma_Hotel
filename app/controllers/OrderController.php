@@ -378,6 +378,25 @@ class OrderController extends BaseController {
 		$this->app->redirect('/app/commandes/' . $id);
 	}
 
+	public function delete($id): void {
+		$id = (int) $id;
+		$user = $this->requireAccess(self::STAFF_ROLES);
+		if ($user === null) return;
+		if (!$this->hasValidCsrfToken()) { $this->setFlash('danger', 'Votre session a expiré.'); $this->app->redirect('/app/commandes'); return; }
+		try { (new OrderModel($this->app->db()))->delete($id); $this->setFlash('success', 'La commande a été supprimée.'); }
+		catch (\RuntimeException $exception) { $this->setFlash('danger', 'Impossible de supprimer cette commande.'); }
+		$this->app->redirect('/app/commandes');
+	}
+
+	public function forceDelete($id): void {
+		$id = (int) $id;
+		if ($this->requireAccess([ 'Administrateur' ]) === null) return;
+		if (!$this->hasValidCsrfToken()) { $this->setFlash('danger', 'Votre session a expiré.'); $this->app->redirect('/app/commandes'); return; }
+		try { (new OrderModel($this->app->db()))->forceDelete($id); $this->setFlash('success', 'La commande a été supprimée définitivement.'); }
+		catch (\RuntimeException $exception) { $this->setFlash('danger', 'Suppression définitive impossible.'); }
+		$this->app->redirect('/app/commandes');
+	}
+
 	private function renderCreateForm(array $user, array $lines, array $old, array $errors, ?array $order = null): void {
 		$this->renderPage('nouvelle-commande', true, 'commandes/creer', [], [
 			'authUser' => $user,

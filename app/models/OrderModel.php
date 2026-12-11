@@ -35,7 +35,7 @@ class OrderModel {
 			INNER JOIN client ON client.id = "order".client_id
 			LEFT JOIN order_line ON order_line.order_id = "order".id';
 		$params = [];
-		$where = [];
+		$where = ['"order".deleted_at IS NULL'];
 		if ($search !== '') {
 			$where[] = '(CAST("order".id AS TEXT) LIKE :search
 				OR client.name LIKE :search
@@ -67,8 +67,9 @@ class OrderModel {
 			LEFT JOIN order_line ON order_line.order_id = "order".id
 			WHERE "order".user_id = :userId';
 		$params = [ ':userId' => $userId ];
+		$where = ['"order".deleted_at IS NULL'];
 		if ($search !== '') {
-			$sql .= ' AND (CAST("order".id AS TEXT) LIKE :search
+			$where[] = '(CAST("order".id AS TEXT) LIKE :search
 				OR client.name LIKE :search
 				OR client.phone LIKE :search
 				OR "order".status LIKE :search
@@ -76,8 +77,11 @@ class OrderModel {
 			$params[':search'] = '%' . $search . '%';
 		}
 		if ($statusFilter !== '') {
-			$sql .= ' AND "order".status = :status';
+			$where[] = '"order".status = :status';
 			$params[':status'] = $statusFilter;
+		}
+		if ($where !== []) {
+			$sql .= ' AND ' . implode(' AND ', $where);
 		}
 		$sql .= ' GROUP BY "order".id' . $this->orderClause($sort, $direction);
 		$statement = $this->db->prepare($sql);
@@ -89,7 +93,7 @@ class OrderModel {
 		$statement = $this->db->prepare(
 			'SELECT id, client_id, user_id, status, total_amount, created_at, updated_at
 			FROM "order"
-			WHERE id = ?
+			WHERE id = ? AND deleted_at IS NULL
 			LIMIT 1'
 		);
 		$statement->execute([ $id ]);
@@ -162,11 +166,14 @@ class OrderModel {
 	}
 
 	public function delete(int $id): void {
+		$statement = $this->db->prepare("UPDATE \"order\" SET deleted_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND deleted_at IS NULL");
+		$statement->execute([ $id ]);
+		if ($statement->rowCount() !== 1) throw new \RuntimeException('Commande introuvable.');
+	}
+
+	public function forceDelete(int $id): void {
 		$statement = $this->db->prepare('DELETE FROM "order" WHERE id = ?');
 		$statement->execute([ $id ]);
-
-		if ($statement->rowCount() !== 1) {
-			throw new \RuntimeException('Commande introuvable.');
-		}
+		if ($statement->rowCount() !== 1) throw new \RuntimeException('Commande introuvable.');
 	}
 }

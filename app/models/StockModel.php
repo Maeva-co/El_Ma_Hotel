@@ -26,10 +26,11 @@ class StockModel {
 				SUM(stock.quantity) AS quantity, MAX(stock.entry_date) AS last_entry
 			FROM product
 			INNER JOIN category ON category.id = product.category_id
-			INNER JOIN stock ON stock.product_id = product.id';
+			INNER JOIN stock ON stock.product_id = product.id
+			WHERE product.deleted_at IS NULL';
 		$params = [];
 		if ($search !== '') {
-			$sql .= ' WHERE product.name LIKE :search OR category.label LIKE :search';
+			$sql .= ' AND (product.name LIKE :search OR category.label LIKE :search)';
 			$params[':search'] = '%' . $search . '%';
 		}
 		$sql .= ' GROUP BY product.id

@@ -23,6 +23,18 @@ if ($imageName === '' || $imageName === '.') $imageName = 'serviette.jpg';
 					</div>
 				</div>
 			</div>
+			<?php if ($canWrite): ?>
+				<form method="post" action="/app/produits/<?= (int) $product['id'] ?>/supprimer" data-confirm="Supprimer ce produit ?">
+					<input type="hidden" name="csrf_token" value="<?= $h($csrfToken) ?>">
+					<button class="btn btn-outline-danger px-4" type="submit">Supprimer</button>
+				</form>
+			<?php endif; ?>
+			<?php if (($authUser['role'] ?? '') === 'Administrateur'): ?>
+				<form method="post" action="/app/produits/<?= (int) $product['id'] ?>/supprimer-definitivement" data-confirm="Supprimer définitivement ce produit ?">
+					<input type="hidden" name="csrf_token" value="<?= $h($csrfToken) ?>">
+					<button class="btn btn-danger px-4" type="submit">Supprimer définitivement</button>
+				</form>
+			<?php endif; ?>
 		</article>
 	</div>
 </section>

@@ -58,7 +58,8 @@ CREATE TABLE room_furniture (
 CREATE TABLE client (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name VARCHAR(255) NOT NULL,
-    phone VARCHAR(20) NOT NULL
+    phone VARCHAR(20) NOT NULL,
+    deleted_at TEXT DEFAULT NULL
 );
 
 CREATE TABLE reservation (
@@ -68,6 +69,7 @@ CREATE TABLE reservation (
     user_id INTEGER NOT NULL,
     date_start DATE NOT NULL,
     date_end DATE,
+    deleted_at TEXT DEFAULT NULL,
     FOREIGN KEY (client_id) REFERENCES client(id),
     FOREIGN KEY (room_id) REFERENCES room(id),
     FOREIGN KEY (user_id) REFERENCES user(id)
@@ -85,6 +87,7 @@ CREATE TABLE product (
     description TEXT,
     price INTEGER NOT NULL CHECK (price >= 0),
     image VARCHAR(255),
+    deleted_at TEXT DEFAULT NULL,
     FOREIGN KEY (category_id) REFERENCES category(id)
 );
 
@@ -103,7 +106,8 @@ CREATE TABLE "order" (
         CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
     total_amount NUMERIC(10, 2) NOT NULL DEFAULT 0 CHECK (total_amount >= 0),
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    deleted_at TEXT DEFAULT NULL
 );
 
 CREATE TABLE order_line (

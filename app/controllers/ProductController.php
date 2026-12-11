@@ -123,6 +123,24 @@ class ProductController extends BaseController {
 		$this->save($id);
 	}
 
+	public function delete($id): void {
+		$id = (int) $id;
+		if ($this->requireAccess(self::WRITE_ROLES) === null) return;
+		if (!$this->hasValidCsrfToken()) { $this->setFlash('danger', 'Votre session a expiré.'); $this->app->redirect('/app/produits'); return; }
+		try { (new ProductModel($this->app->db()))->delete($id); $this->setFlash('success', 'Le produit a été supprimé.'); }
+		catch (\RuntimeException $exception) { $this->setFlash('danger', 'Impossible de supprimer ce produit.'); }
+		$this->app->redirect('/app/produits');
+	}
+
+	public function forceDelete($id): void {
+		$id = (int) $id;
+		if ($this->requireAccess([ 'Administrateur' ]) === null) return;
+		if (!$this->hasValidCsrfToken()) { $this->setFlash('danger', 'Votre session a expiré.'); $this->app->redirect('/app/produits'); return; }
+		try { (new ProductModel($this->app->db()))->forceDelete($id); $this->setFlash('success', 'Le produit a été supprimé définitivement.'); }
+		catch (\RuntimeException $exception) { $this->setFlash('danger', 'Suppression définitive impossible : le produit est peut-être lié à une commande.'); }
+		$this->app->redirect('/app/produits');
+	}
+
 	private function save(?int $id): void {
 		$productModel = new ProductModel($this->app->db());
 		$categoryModel = new CategoryModel($this->app->db());
