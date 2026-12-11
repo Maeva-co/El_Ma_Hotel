@@ -115,7 +115,7 @@ Le contrôleur lit et valide ce paramètre avant de l’envoyer au modèle.
 Le modèle l’ajoute à la requête SQL préparée avec les paramètres de tri et de recherche.
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
-
+J'ai fait 21 lignes mais il y a a peine une seconde pendant la recherche.
 ---
 
 ## Étape 4 : Formulaires complets
