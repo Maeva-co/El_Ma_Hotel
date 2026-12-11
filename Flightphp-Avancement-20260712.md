@@ -226,17 +226,16 @@ Une ligne par séance de travail.
 | 07/12/26 | 2 mn | Squelette du projet | | |
 | 08/12/26 | 15 mn | Connexion | | |
 | 08/12/26 | 20 mn | Inscription | | Erreur de syntaxe |
-| 08/12/26 | 30 mn | Accueil (site vitrine) | | |
-| 08/12/26 | 15 mn | Liste des chambres selon la catégorie | | |
-| 08/12/26 | 15 mn | Liste des réservations | | |
-| 08/12/26 | 10 mn | Modifier les réservations | | |
+| 08/12/26 | 40 mn | Accueil (site vitrine) | | |
+| 08/12/26 | 20 mn | Liste des réservations | | |
+| 08/12/26 | 20 mn | Modifier les réservations | | |
 | 08/12/26 | 20 mn | Annuler (supprimer) les réservations | Trouver le problème | `confirm()` ne marche pas |
 | 10/12/26 | 5 mn | Ajouter une table dédiée pour les clients et mettre à jour la table reservation | | |
 | 10/12/26 | 3 mn | Faire l'import des données et mettre à jour el_ma_hotel.db  | | |
-| 10/12/26 | 15 mn | Liste des clients | | |
-| 10/12/26 | 15 mn | Détail d'un client | | |
-| 10/12/26 | 10 mn | Modifier les clients | | |
-| 10/12/26 | 10 mn | Supprimer les clients | | |
+| 10/12/26 | 20 mn | Liste des clients | | |
+| 10/12/26 | 17 mn | Détail d'un client | | |
+| 10/12/26 | 20 mn | Modifier les clients | | |
+| 10/12/26 | 20 mn | Supprimer les clients | | |
 
 ---
 
