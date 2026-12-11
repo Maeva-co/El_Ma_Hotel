@@ -309,5 +309,9 @@ h1, h2, h3, h4, h5, .display-serif { font-family: "Playfair Display", Georgia, s
 	.pagination-area { align-items: flex-start; flex-direction: column; gap: 10px; }
 }
 .sidebar-state { height: 1px; opacity: 0; position: fixed; width: 1px; }
+.order-form { max-width: 1000px; }
+.order-lines-table { min-width: 0; }
+.order-lines-table select { min-width: 260px; }
+.order-quantity { min-width: 105px; }
 
 html { font-size: 112.5%; }

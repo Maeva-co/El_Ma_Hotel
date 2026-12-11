@@ -3,6 +3,7 @@ $page = (string) ($page ?? 'tableau-de-bord');
 $view = (string) ($view ?? 'tableau-de-bord');
 $authUser = $authUser ?? [];
 $role = (string) ($authUser['role'] ?? 'Utilisateur');
+$nonce = htmlspecialchars($nonce ?? '', ENT_QUOTES, 'UTF-8');
 $csrfToken = htmlspecialchars($csrfToken ?? '', ENT_QUOTES, 'UTF-8');
 $titles = [
 	'tableau-de-bord' => ['Tableau de bord', 'Vue d’ensemble de votre espace de travail.'],
@@ -12,6 +13,7 @@ $titles = [
 	'nouvelle-reservation' => ['Nouvelle réservation', 'Renseignez les informations du séjour.'],
 	'chambres' => ['Chambres', 'Consultez les chambres de l’hôtel.'],
 	'commandes' => ['Commandes', 'Consultez le suivi des commandes.'],
+	'nouvelle-commande' => ['Nouvelle commande', 'Choisissez un client et ajoutez les produits commandés.'],
 	'types-de-chambre' => ['Types de chambre', 'Gérez les catégories de chambres.'],
 	'etages' => ['Étages', 'Gérez les étages de l’hôtel.'],
 	'statuts' => ['Statuts', 'Gérez les statuts des chambres.'],
@@ -37,7 +39,7 @@ $menus = [
 		['types-de-chambre', 'Types de chambre', 'bi-tags'], ['etages', 'Étages', 'bi-layers'], ['statuts', 'Statuts', 'bi-clipboard2-check'], ['mobilier', 'Mobilier', 'bi-lamp']
 	]),
 	'Administrateur' => array_merge($common, [
-		['utilisateurs', 'Utilisateurs', 'bi-person-gear'], ['roles-et-droits', 'Rôles et droits', 'bi-shield-lock']
+		['commandes', 'Commandes', 'bi-receipt'], ['utilisateurs', 'Utilisateurs', 'bi-person-gear'], ['roles-et-droits', 'Rôles et droits', 'bi-shield-lock']
 	])
 ];
 $menu = $menus[$role] ?? $common;
@@ -76,7 +78,7 @@ $flashMessage = $flashMessage ?? null;
 			<div class="sidebar-label">ESPACE DE TRAVAIL</div>
 			<nav aria-label="Navigation principale">
 				<?php foreach ($menu as [$key, $label, $icon]): $href = $key === 'nouvelle-reservation' ? '/app/reservations/nouvelle' : '/app/' . $key; ?>
-					<a class="sidebar-link <?= $page === $key ? 'active' : '' ?>" href="<?= $href ?>"><span class="nav-icon"><i class="bi <?= $icon ?>"></i></span><span><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span></a>
+					<a class="sidebar-link <?= $page === $key || ($key === 'commandes' && $page === 'nouvelle-commande') ? 'active' : '' ?>" href="<?= $href ?>"><span class="nav-icon"><i class="bi <?= $icon ?>"></i></span><span><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span></a>
 				<?php endforeach; ?>
 			</nav>
 			<a class="sidebar-profile <?= $page === 'mon-profil' ? 'active' : '' ?>" href="/app/mon-profil"><span class="nav-icon"><i class="bi bi-person-circle"></i></span><span>Mon profil</span><i class="bi bi-chevron-right profile-chevron"></i></a>
@@ -88,5 +90,6 @@ $flashMessage = $flashMessage ?? null;
 			<?php include $viewPath; ?>
 		</main>
 	</div>
+	<?php if ($page === 'nouvelle-commande'): ?><script nonce="<?= $nonce ?>" src="/assets/js/order-form.js" defer></script><?php endif; ?>
 </body>
 </html>
