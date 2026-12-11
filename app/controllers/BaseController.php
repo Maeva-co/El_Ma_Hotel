@@ -50,6 +50,8 @@ abstract class BaseController {
 			'produits/liste' => 'produits',
 			'produits/produit-detail' => 'produit-detail',
 			'produits/produit-form' => 'produit-form',
+			'stocks/liste' => 'stocks',
+			'stocks/formulaire' => 'stock-form',
 			'reservations/liste' => 'reservations',
 			'reservations/nouvelle' => 'reservation-form',
 			'chambres/liste' => 'chambres',

@@ -8,6 +8,7 @@ $titles = [
 	'tableau-de-bord' => ['Tableau de bord', 'Vue d’ensemble de votre espace de travail.'],
 	'clients' => ['Clients', 'Consultez et gérez les fiches clients.'],
 	'produits' => ['Produits', 'Consultez le catalogue des produits.'],
+	'stocks' => ['Stocks', 'Consultez les produits en stock.'],
 	'reservations' => ['Réservations', 'Consultez et gérez les séjours.'],
 	'nouvelle-reservation' => ['Nouvelle réservation', 'Renseignez les informations du séjour.'],
 	'chambres' => ['Chambres', 'Consultez les chambres de l’hôtel.'],
@@ -34,10 +35,12 @@ $menus = [
 	'Gestionnaire' => array_merge($common, [
 		['reservations', 'Réservations', 'bi-calendar2-check'], ['nouvelle-reservation', 'Nouvelle réservation', 'bi-plus-circle'],
 		['chambres', 'Chambres', 'bi-door-open'], ['commandes', 'Commandes', 'bi-receipt'],
-		['types-de-chambre', 'Types de chambre', 'bi-tags'], ['etages', 'Étages', 'bi-layers'], ['statuts', 'Statuts', 'bi-clipboard2-check'], ['mobilier', 'Mobilier', 'bi-lamp']
+		['types-de-chambre', 'Types de chambre', 'bi-tags'], ['etages', 'Étages', 'bi-layers'], ['statuts', 'Statuts', 'bi-clipboard2-check'], ['mobilier', 'Mobilier', 'bi-lamp'],
+		['stocks', 'Stocks', 'bi-bag']
 	]),
 	'Administrateur' => array_merge($common, [
-		['utilisateurs', 'Utilisateurs', 'bi-person-gear'], ['roles-et-droits', 'Rôles et droits', 'bi-shield-lock']
+		['utilisateurs', 'Utilisateurs', 'bi-person-gear'], ['roles-et-droits', 'Rôles et droits', 'bi-shield-lock'],
+		['stocks', 'Stocks', 'bi-bag']
 	])
 ];
 $menu = $menus[$role] ?? $common;

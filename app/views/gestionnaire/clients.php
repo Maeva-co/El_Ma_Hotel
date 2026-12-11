@@ -11,6 +11,11 @@ $canDelete = in_array($authUser['role'] ?? '', [ 'Gestionnaire', 'Administrateur
 ?>
 <section class="page-view page-view-clients" data-page-view="clients" data-client-view="list">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
+		<div class="d-flex justify-content-end mb-3">
+			<a class="btn btn-primary btn-sm px-3" href="/app/clients/nouveau">
+				<i class="bi bi-plus-lg me-1"></i>Nouveau client
+			</a>
+		</div>
 		<form class="toolbar" method="get" action="/app/clients">
 			<div class="toolbar-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="<?= $search ?>" placeholder="Rechercher un nom ou un téléphone"></div>
 			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Rechercher</button>

@@ -12,6 +12,7 @@ use flight\Engine;
 use flight\net\Router;
 use app\controllers\AuthController;
 use app\controllers\OrderController;
+use app\controllers\StockController;
 
 /** 
  * @var Router $router 
@@ -108,6 +109,12 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/@id:[0-9]+', [ ProductController::class, 'show' ]);
 		$router->get('/@id:[0-9]+/modifier', [ ProductController::class, 'editForm' ]);
 		$router->post('/@id:[0-9]+/modifier', [ ProductController::class, 'update' ]);
+	});
+
+	$router->group('/app/stocks', function(Router $router) {
+		$router->get('', [ StockController::class, 'index' ]);
+		$router->get('/nouveau', [ StockController::class, 'createForm' ]);
+		$router->post('/nouveau', [ StockController::class, 'store' ]);
 	});
 
 	$router->get('/app/nouvelle-reservation', function () use ($app) {
