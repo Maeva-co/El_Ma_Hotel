@@ -12,7 +12,7 @@ class StockModel {
 		$this->db = $db;
 	}
 
-	public function getProductsInStock(string $search = '', string $sort = 'name', string $direction = 'asc'): array {
+	public function getProductsInStock(string $search = '', string $sort = 'name', string $direction = 'asc', string $dateFilter = ''): array {
 		$allowedSorts = [
 			'name' => 'product.name COLLATE NOCASE',
 			'category' => 'category.label COLLATE NOCASE',
@@ -29,12 +29,16 @@ class StockModel {
 			INNER JOIN stock ON stock.product_id = product.id';
 		$params = [];
 		if ($search !== '') {
-			$sql .= ' WHERE product.name LIKE ? OR category.label LIKE ?';
-			$params = [ '%' . $search . '%', '%' . $search . '%' ];
+			$sql .= ' WHERE product.name LIKE :search OR category.label LIKE :search';
+			$params[':search'] = '%' . $search . '%';
 		}
 		$sql .= ' GROUP BY product.id
-			HAVING SUM(stock.quantity) > 0
-			ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', product.id';
+			HAVING SUM(stock.quantity) > 0';
+		if ($dateFilter !== '') {
+			$sql .= ' AND date(MAX(stock.entry_date)) = :date';
+			$params[':date'] = $dateFilter;
+		}
+		$sql .= ' ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', product.id';
 
 		$statement = $this->db->prepare($sql);
 		$statement->execute($params);

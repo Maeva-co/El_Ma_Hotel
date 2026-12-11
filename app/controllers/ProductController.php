@@ -22,9 +22,18 @@ class ProductController extends BaseController {
 		$searchValue = $this->app->request()->query->search ?? '';
 		$search = is_string($searchValue) ? trim($searchValue) : '';
 
-		$categories = (new CategoryModel($this->app->db()))->all();
+		$categoryValue = $this->app->request()->query->category_id ?? '';
+		$categoryId = filter_var($categoryValue, FILTER_VALIDATE_INT);
+		$categoryId = $categoryId !== false && $categoryId > 0 ? $categoryId : 0;
+
+		$categoryModel = new CategoryModel($this->app->db());
+		$categories = $categoryModel->all();
+		if ($categoryId > 0 && $categoryModel->find($categoryId) === null) {
+			$categoryId = 0;
+		}
+
 		$productsByCategory = [];
-		foreach ((new ProductModel($this->app->db()))->all($sort, $direction, $search) as $product) {
+		foreach ((new ProductModel($this->app->db()))->all($sort, $direction, $search, $categoryId) as $product) {
 			$productsByCategory[(int) $product['category_id']][] = $product;
 		}
 
@@ -41,6 +50,7 @@ class ProductController extends BaseController {
 			'sort' => $sort,
 			'direction' => $direction,
 			'search' => $search,
+			'categoryFilter' => $categoryId,
 			'canWrite' => in_array($user['role'] ?? '', self::WRITE_ROLES, true)
 		]);
 	}

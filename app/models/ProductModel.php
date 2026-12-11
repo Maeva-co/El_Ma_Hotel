@@ -14,7 +14,7 @@ class ProductModel {
 		$this->db = $db;
 	}
 
-	public function all(string $sort = 'name', string $direction = 'asc', string $search = ''): array {
+	public function all(string $sort = 'name', string $direction = 'asc', string $search = '', int $categoryId = 0): array {
 		$allowedSorts = [
 			'name' => 'product.name COLLATE NOCASE',
 			'price' => 'product.price',
@@ -28,12 +28,20 @@ class ProductModel {
 				product.price, product.image, category.label AS category_label
 			FROM product
 			INNER JOIN category ON category.id = product.category_id';
+		$where = [];
 		if ($search !== '') {
-			$sql .= ' WHERE product.name LIKE :search
+			$where[] = '(product.name LIKE :search
 				OR product.description LIKE :search
 				OR CAST(product.price AS TEXT) LIKE :search
-				OR category.label LIKE :search';
+				OR category.label LIKE :search)';
 			$params[':search'] = '%' . $search . '%';
+		}
+		if ($categoryId > 0) {
+			$where[] = 'product.category_id = :categoryId';
+			$params[':categoryId'] = $categoryId;
+		}
+		if ($where !== []) {
+			$sql .= ' WHERE ' . implode(' AND ', $where);
 		}
 		$sql .= ' ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', product.id';
 

@@ -16,10 +16,18 @@ $productCount = array_sum(array_map('count', $productsByCategory));
 		<?php endif; ?>
 		<form class="toolbar mb-3" method="get" action="/app/produits">
 			<div class="toolbar-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="<?= $h($search ?? '') ?>" placeholder="Rechercher un produit, une catégorie ou un prix"></div>
+			<div class="mb-3">
+				<select class="form-select" name="category_id" aria-label="Filtrer par catégorie" style="max-width:220px">
+					<option value="">Toutes les catégories</option>
+					<?php foreach ($categories as $category): ?>
+						<option value="<?= (int) $category['id'] ?>" <?= (int) ($categoryFilter ?? 0) === (int) $category['id'] ? 'selected' : '' ?>><?= $h($category['label']) ?></option>
+					<?php endforeach; ?>
+				</select>
+			</div>
 			<input type="hidden" name="sort" value="<?= $h($sort ?? 'name') ?>">
 			<input type="hidden" name="direction" value="<?= $h($direction ?? 'asc') ?>">
 			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Rechercher</button>
-			<?php if (($search ?? '') !== ''): ?><a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/produits">Réinitialiser</a><?php endif; ?>
+			<?php if (($search ?? '') !== '' || (int) ($categoryFilter ?? 0) > 0): ?><a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/produits">Réinitialiser</a><?php endif; ?>
 		</form>
 		<?php if ($productCount === 0): ?>
 			<div class="surface-card empty-state">

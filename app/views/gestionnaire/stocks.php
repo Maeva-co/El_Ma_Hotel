@@ -5,9 +5,11 @@ $search = $h($searchValue);
 $products = $products ?? [];
 $sort = $sort ?? 'name';
 $direction = $direction ?? 'asc';
-$sortUrl = static function (string $column) use ($searchValue, $sort, $direction): string {
+$dateFilter = is_string($dateFilter ?? null) ? $dateFilter : '';
+$sortUrl = static function (string $column) use ($searchValue, $dateFilter, $sort, $direction): string {
 	$params = [ 'sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc' ];
 	if ($searchValue !== '') $params['search'] = $searchValue;
+	if ($dateFilter !== '') $params['date'] = $dateFilter;
 	return '/app/stocks?' . http_build_query($params);
 };
 $sortArrow = static fn(string $column): string => $sort === $column ? ($direction === 'asc' ? ' ↑' : ' ↓') : '';
@@ -24,10 +26,11 @@ $sortArrow = static fn(string $column): string => $sort === $column ? ($directio
 				<i class="bi bi-search"></i>
 				<input class="form-control" type="search" name="search" value="<?= $search ?>" placeholder="Rechercher un produit ou une catégorie">
 			</div>
+			<input type="date" class="form-control" name="date" value="<?= $h($dateFilter) ?>" aria-label="Filtrer par date du dernier arrivage" style="max-width:180px">
 			<input type="hidden" name="sort" value="<?= $h($sort) ?>">
 			<input type="hidden" name="direction" value="<?= $h($direction) ?>">
 			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Rechercher</button>
-			<?php if ($searchValue !== ''): ?>
+			<?php if ($searchValue !== '' || $dateFilter !== ''): ?>
 				<a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/stocks">Réinitialiser</a>
 			<?php endif; ?>
 		</form>

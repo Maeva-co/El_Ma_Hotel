@@ -10,13 +10,20 @@ $direction = $direction ?? 'asc';
 	<div id="mainContent" class="page-view-content" aria-live="polite">
 		<form class="toolbar mb-3" method="get" action="/app/produits">
 			<div class="toolbar-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="<?= $h($search ?? '') ?>" placeholder="Rechercher un produit, une catégorie ou un prix"></div>
+			<select class="form-select" name="category_id" aria-label="Filtrer par catégorie" style="max-width:220px">
+				<option value="">Toutes les catégories</option>
+				<?php foreach ($categories as $category): ?>
+					<option value="<?= (int) $category['id'] ?>" <?= (int) ($categoryFilter ?? 0) === (int) $category['id'] ? 'selected' : '' ?>><?= $h($category['label']) ?></option>
+				<?php endforeach; ?>
+			</select>
 			<input type="hidden" name="sort" value="<?= $h($sort) ?>">
 			<input type="hidden" name="direction" value="<?= $h($direction) ?>">
 			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Rechercher</button>
-			<?php if (($search ?? '') !== ''): ?><a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/produits">Réinitialiser</a><?php endif; ?>
+			<?php if (($search ?? '') !== '' || (int) ($categoryFilter ?? 0) > 0): ?><a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/produits">Réinitialiser</a><?php endif; ?>
 		</form>
 		<form class="d-flex flex-wrap justify-content-end gap-2 mb-3" method="get" action="/app/produits">
 			<input type="hidden" name="search" value="<?= $h($search ?? '') ?>">
+			<input type="hidden" name="category_id" value="<?= (int) ($categoryFilter ?? 0) ?>">
 			<label class="visually-hidden" for="productSort">Trier par</label>
 			<select class="form-select form-select-sm" id="productSort" name="sort">
 				<option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Nom</option>

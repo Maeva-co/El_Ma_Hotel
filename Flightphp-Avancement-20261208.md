@@ -234,7 +234,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 3 | ChatGPT | Quelle serait la todo pour faire un tri sur une liste en FlightPHP | Application et tests | ajustement des bons noms de fichier, retirement de tout ce qui ne n'etait pas utile |
-| 3 | ChatGPT | C'est quoi une recherche avec delai de declenchement et comment on fait ca| Ajustement recherche et verification dans l'app | Colonnes et directions validées côté serveur avant intégration |
+| 3 | ChatGPT | C'est quoi une recherche avec delai de declenchement et comment on fait ca|  |  |
+| 3 | Copilot | Pourrais tu modifier les recherches dans les listes en rajoutant un delai de declenchement | Verification des fichiers touchees et du flux | Annulation des modifications inutiles |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -260,9 +261,10 @@ Une ligne par séance de travail.
 | 10/12/26 | 20 mn | Modification des produits |  | |
 | 11/12/26 | 10 mn | Conception de stock et mise à jour données |  |  |
 | 11/12/26 | 20 mn | Liste des produits en stock |  |  |
-| 11/12/26 | 20 mn | Formulaire d'arrivage d'un produit | … | … |
-| 11/12/26 | 40 mn | Implémentation du tri pour les listes |  |  |
-| 11/12/26 | 40 mn | Modification des recherches pour avoir un delai de declenchement |  |  |
+| 11/12/26 | 20 mn | Formulaire d'arrivage d'un produit |  |  |
+| 11/12/26 | 60 mn | Implémentation du tri pour les listes |  | J'ai rarement fait une fonctionnalite de tri dans une application |
+| 11/12/26 | 20 mn | Modification des recherches pour avoir un delai de declenchement |  |  |
+| 11/12/26 | 50 mn | Ajout des filtres dans produits et stocks |  |  |
 | 11/12/26 | … | … | … | … |
 
 ---
