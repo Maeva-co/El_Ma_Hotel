@@ -92,7 +92,7 @@ $statusBadges = [
 										<i class="bi bi-eye"></i>
 									</a>
 									<?php if ($canEdit): ?>
-										<a class="action-button" title="Modifier" href="/app/commandes/<?= (int) $order['id'] ?>">
+						<a class="action-button" title="Modifier" href="/app/commandes/<?= (int) $order['id'] ?>/modifier">
 											<i class="bi bi-pencil"></i>
 										</a>
 									<?php endif; ?>
