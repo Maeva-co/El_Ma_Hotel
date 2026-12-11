@@ -46,7 +46,7 @@
 | 5 | Suppression logique et suppression définitive | Terminé| 11/12/26 |
 | 6 | Tableau de bord | Terminé | 11/12/26 |
 | 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -190,12 +190,12 @@ ORDER BY period ASC;
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
+- [x] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
 
@@ -247,6 +247,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 3 | ChatGPT | Quelle serait la todo pour faire un tri sur une liste en FlightPHP | Application et tests | ajustement des bons noms de fichier, retirement de tout ce qui ne n'etait pas utile |
 | 3 | ChatGPT | C'est quoi une recherche avec delai de declenchement et comment on fait ca|  |  |
 | 3 | Copilot | Pourrais tu modifier les recherches dans les listes en rajoutant un delai de declenchement | Verification des fichiers touchees et du flux | Annulation des modifications inutiles |
+| 6 | ChatGPT | Guide moi pour faire le graphique d'evolution|  | Adaptation selon les erreurs |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
