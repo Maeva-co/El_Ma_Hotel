@@ -87,3 +87,11 @@ CREATE TABLE product (
     image VARCHAR(255),
     FOREIGN KEY (category_id) REFERENCES category(id)
 );
+
+CREATE TABLE stock (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    entry_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    FOREIGN KEY (product_id) REFERENCES product(id)
+);

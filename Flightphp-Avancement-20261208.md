@@ -39,7 +39,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | En cours | 10/12/26 |
+| 1 | Produits et catégories | Terminé | 11/12/26 |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
@@ -63,12 +63,13 @@
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 10/12/26 | ETU 2 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
-
-- `product.category_id`: clé étrangère obligatoire vers `category` : un produit appartient à une seule catégorie.
-- `category.label` est unique pour éviter les doublons de catégories.
-- `price` est un entier en Ariary (pas de décimales)
-- `CHECK (price >= 0)` : le prix ne peut pas être négatif.
-- `description`: pour la description de produit et `image` : pour stocker le nom des images du produit.
+- table `produit`
+    - `product.category_id`: clé étrangère obligatoire vers `category` : un produit appartient à une seule catégorie.
+    - `category.label` est unique pour éviter les doublons de catégories.
+    - `price` est un entier en Ariary (pas de décimales)
+    - `CHECK (price >= 0)` : le prix ne peut pas être négatif.
+    - `description`: pour la description de produit et `image` : pour stocker le nom des images du produit.
+- table `stock`: pour gérer les entrées des produits en stock dans l'hotel.
 
 ---
 
@@ -252,9 +253,13 @@ Une ligne par séance de travail.
 | 10/12/26 | 10 mn | Trouver des données cohérentes et images | | |
 | 10/12/26 | 20 mn | Liste des produits selon leurs catégories | | |
 | 10/12/26 | 17 mn | Détail des produits | | |
-| 10/12/26 | 15 mn | Création des produits | | |
-| 10/12/26 | 15 mn | Modification des produits | implémentation du stock | |
-| 10/12/26 | … | … | … | … |
+| 10/12/26 | 20 mn | Création des produits | | |
+| 10/12/26 | 20 mn | Modification des produits |  | |
+| 11/12/26 | 10 mn | Conception de stock et mise à jour données |  |  |
+| 11/12/26 | 20 mn | Liste des produits en stock |  |  |
+| 11/12/26 | 20 mn | Formulaire d'arrivage d'un produit | … | … |
+| 11/12/26 | … | … | … | … |
+| 11/12/26 | … | … | … | … |
 
 ---
 

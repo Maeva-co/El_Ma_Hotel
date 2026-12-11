@@ -129,4 +129,26 @@ INSERT INTO product (category_id, name, description, price, image) VALUES
 (6, 'Peignoir El Ma Hotel', 'Peignoir en coton brodé, taille unique.', 120000, 'serviette.jpg'),
 (6, 'Serviette de plage', 'Serviette en coton, 90 x 160 cm.', 35000, 'serviette.jpg'),
 (6, 'Sandales d''hôtel', 'Paire de sandales, taille unique.', 12000, 'serviette.jpg');
+
+INSERT INTO stock (product_id, quantity, entry_date) VALUES
+-- Skincare El Ma
+(1, 30, '2026-12-01'),   -- Crème visage El Ma Hotel
+(1, 20, '2026-12-08'),   -- réapprovisionnement
+(2, 15, '2026-12-01'),   -- Sérum éclat
+(3, 25, '2026-12-01'),   -- Huile de massage
+-- Bain et bien-être
+(6, 40, '2026-12-02'),   -- Savon miel et cannelle
+(9, 12, '2026-12-02'),   -- Bougie vanille
+-- Minibar
+(10, 100, '2026-12-03'), -- Eau minérale
+(12, 60, '2026-12-03'),  -- THB
+(12, 24, '2026-12-09'),  -- réapprovisionnement
+-- Épicerie malgache
+(15, 20, '2026-12-04'),  -- Vanille de Madagascar
+(17, 18, '2026-12-04'),  -- Miel de litchi
+-- Artisanat
+(20, 10, '2026-12-05'),  -- Panier en raphia
+-- Linge et accessoires
+(24, 8, '2026-12-05');   -- Peignoir
+
 COMMIT;
