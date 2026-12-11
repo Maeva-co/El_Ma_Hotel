@@ -14,14 +14,39 @@ class ProductModel {
 		$this->db = $db;
 	}
 
-	public function all(): array {
-		$statement = $this->db->query(
-			'SELECT product.id, product.category_id, product.name, product.description,
+	public function all(string $sort = 'name', string $direction = 'asc', string $search = '', int $categoryId = 0): array {
+		$allowedSorts = [
+			'name' => 'product.name COLLATE NOCASE',
+			'price' => 'product.price',
+			'category' => 'category.label COLLATE NOCASE'
+		];
+		$orderColumn = $allowedSorts[$sort] ?? $allowedSorts['name'];
+		$orderDirection = $direction === 'desc' ? 'DESC' : 'ASC';
+
+		$params = [];
+		$sql = 'SELECT product.id, product.category_id, product.name, product.description,
 				product.price, product.image, category.label AS category_label
 			FROM product
-			INNER JOIN category ON category.id = product.category_id
-			ORDER BY category.label COLLATE NOCASE, product.name COLLATE NOCASE, product.id'
-		);
+			INNER JOIN category ON category.id = product.category_id';
+		$where = [];
+		if ($search !== '') {
+			$where[] = '(product.name LIKE :search
+				OR product.description LIKE :search
+				OR CAST(product.price AS TEXT) LIKE :search
+				OR category.label LIKE :search)';
+			$params[':search'] = '%' . $search . '%';
+		}
+		if ($categoryId > 0) {
+			$where[] = 'product.category_id = :categoryId';
+			$params[':categoryId'] = $categoryId;
+		}
+		if ($where !== []) {
+			$sql .= ' WHERE ' . implode(' AND ', $where);
+		}
+		$sql .= ' ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', product.id';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute($params);
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}

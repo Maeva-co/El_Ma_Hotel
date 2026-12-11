@@ -3,14 +3,45 @@ $h = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
 $categories = $categories ?? [];
 $productsByCategory = $productsByCategory ?? [];
 $productCount = array_sum(array_map('count', $productsByCategory));
+$sort = $sort ?? 'name';
+$direction = $direction ?? 'asc';
 ?>
 <section class="page-view page-view-products" data-page-view="produits">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
+		<form class="toolbar mb-3" method="get" action="/app/produits">
+			<div class="toolbar-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="<?= $h($search ?? '') ?>" placeholder="Rechercher un produit, une catégorie ou un prix"></div>
+			<select class="form-select" name="category_id" aria-label="Filtrer par catégorie" style="max-width:220px">
+				<option value="">Toutes les catégories</option>
+				<?php foreach ($categories as $category): ?>
+					<option value="<?= (int) $category['id'] ?>" <?= (int) ($categoryFilter ?? 0) === (int) $category['id'] ? 'selected' : '' ?>><?= $h($category['label']) ?></option>
+				<?php endforeach; ?>
+			</select>
+			<input type="hidden" name="sort" value="<?= $h($sort) ?>">
+			<input type="hidden" name="direction" value="<?= $h($direction) ?>">
+			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Rechercher</button>
+			<?php if (($search ?? '') !== '' || (int) ($categoryFilter ?? 0) > 0): ?><a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/produits">Réinitialiser</a><?php endif; ?>
+		</form>
+		<form class="d-flex flex-wrap justify-content-end gap-2 mb-3" method="get" action="/app/produits">
+			<input type="hidden" name="search" value="<?= $h($search ?? '') ?>">
+			<input type="hidden" name="category_id" value="<?= (int) ($categoryFilter ?? 0) ?>">
+			<label class="visually-hidden" for="productSort">Trier par</label>
+			<select class="form-select form-select-sm" id="productSort" name="sort">
+				<option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Nom</option>
+				<option value="price" <?= $sort === 'price' ? 'selected' : '' ?>>Prix</option>
+				<option value="category" <?= $sort === 'category' ? 'selected' : '' ?>>Catégorie</option>
+			</select>
+			<label class="visually-hidden" for="productDirection">Sens du tri</label>
+			<select class="form-select form-select-sm" id="productDirection" name="direction">
+				<option value="asc" <?= $direction === 'asc' ? 'selected' : '' ?>>Croissant</option>
+				<option value="desc" <?= $direction === 'desc' ? 'selected' : '' ?>>Décroissant</option>
+			</select>
+			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Trier</button>
+		</form>
 		<?php if ($productCount === 0): ?>
 			<div class="surface-card empty-state">
 				<i class="bi bi-bag"></i>
-				<strong>Aucun produit à afficher</strong>
-				<span>Les produits apparaîtront ici lorsqu’ils seront ajoutés au catalogue.</span>
+				<strong>Aucun produit ne correspond à vos critères</strong>
+				<span>Modifiez ou réinitialisez la recherche et les filtres pour afficher à nouveau les produits.</span>
 			</div>
 		<?php else: ?>
 			<p class="text-muted small mb-4"><?= $productCount ?> produit(s) dans <?= count($productsByCategory) ?> catégorie(s)</p>

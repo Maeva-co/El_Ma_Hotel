@@ -3,6 +3,16 @@ $h = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 
 $searchValue = is_string($search ?? null) ? $search : '';
 $search = $h($searchValue);
 $products = $products ?? [];
+$sort = $sort ?? 'name';
+$direction = $direction ?? 'asc';
+$dateFilter = is_string($dateFilter ?? null) ? $dateFilter : '';
+$sortUrl = static function (string $column) use ($searchValue, $dateFilter, $sort, $direction): string {
+	$params = [ 'sort' => $column, 'direction' => $sort === $column && $direction === 'asc' ? 'desc' : 'asc' ];
+	if ($searchValue !== '') $params['search'] = $searchValue;
+	if ($dateFilter !== '') $params['date'] = $dateFilter;
+	return '/app/stocks?' . http_build_query($params);
+};
+$sortArrow = static fn(string $column): string => $sort === $column ? ($direction === 'asc' ? ' ↑' : ' ↓') : '';
 ?>
 <section class="page-view page-view-stocks" data-page-view="stocks">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
@@ -16,19 +26,27 @@ $products = $products ?? [];
 				<i class="bi bi-search"></i>
 				<input class="form-control" type="search" name="search" value="<?= $search ?>" placeholder="Rechercher un produit ou une catégorie">
 			</div>
+			<input type="date" class="form-control" name="date" value="<?= $h($dateFilter) ?>" aria-label="Filtrer par date du dernier arrivage" style="max-width:180px">
+			<input type="hidden" name="sort" value="<?= $h($sort) ?>">
+			<input type="hidden" name="direction" value="<?= $h($direction) ?>">
 			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Rechercher</button>
-			<?php if ($searchValue !== ''): ?>
+			<?php if ($searchValue !== '' || $dateFilter !== ''): ?>
 				<a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/stocks">Réinitialiser</a>
 			<?php endif; ?>
 		</form>
 		<div class="table-wrap">
 			<table class="table">
 				<thead>
-					<tr><th>Produit</th><th>Catégorie</th><th>Quantité en stock</th><th>Dernier arrivage</th></tr>
+					<tr>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('name')) ?>">Produit<?= $sortArrow('name') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('category')) ?>">Catégorie<?= $sortArrow('category') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('quantity')) ?>">Quantité en stock<?= $sortArrow('quantity') ?></a></th>
+						<th><a class="text-decoration-none text-reset" href="<?= $h($sortUrl('date')) ?>">Dernier arrivage<?= $sortArrow('date') ?></a></th>
+					</tr>
 				</thead>
 				<tbody>
 					<?php if ($products === []): ?>
-						<tr><td colspan="4" class="text-center text-muted py-4"><?= $searchValue === '' ? 'Aucun produit en stock.' : 'Aucun produit trouvé.' ?></td></tr>
+						<tr><td colspan="4" class="text-center text-muted py-4"><?= $searchValue === '' && $dateFilter === '' ? 'Aucun produit en stock.' : 'Aucun produit ne correspond à la recherche ou au filtre sélectionné.' ?></td></tr>
 					<?php else: ?>
 						<?php foreach ($products as $product): ?>
 							<tr>

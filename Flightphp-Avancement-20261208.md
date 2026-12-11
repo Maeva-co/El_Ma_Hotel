@@ -40,9 +40,9 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 11/12/26 |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
+| 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
+| 3 | Tri, recherche et filtres | En cours | … |
+| 4 | Formulaires complets | En cours | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
@@ -102,18 +102,20 @@ Le prix unitaire est copié dans la ligne pour conserver le prix appliqué, mêm
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 11/12/26 | ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | 11/12/26 | ETU 2 |
+| Filtres (statut, date, catégorie) | [x] | 11/12/26 | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/26 | ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | 11/12/26 | ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Le formulaire envoie le filtre dans l’adresse sous forme de paramètre HTTP, par exemple `category_id` ou `date`.
+Le contrôleur lit et valide ce paramètre avant de l’envoyer au modèle.
+Le modèle l’ajoute à la requête SQL préparée avec les paramètres de tri et de recherche.
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
-
+J'ai fait 21 lignes mais il y a a peine une seconde pendant la recherche.
 ---
 
 ## Étape 4 : Formulaires complets
@@ -233,7 +235,9 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 3 | ChatGPT | Quelle serait la todo pour faire un tri sur une liste en FlightPHP | Application et tests | ajustement des bons noms de fichier, retirement de tout ce qui ne n'etait pas utile |
+| 3 | ChatGPT | C'est quoi une recherche avec delai de declenchement et comment on fait ca|  |  |
+| 3 | Copilot | Pourrais tu modifier les recherches dans les listes en rajoutant un delai de declenchement | Verification des fichiers touchees et du flux | Annulation des modifications inutiles |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -259,8 +263,10 @@ Une ligne par séance de travail.
 | 10/12/26 | 20 mn | Modification des produits |  | |
 | 11/12/26 | 10 mn | Conception de stock et mise à jour données |  |  |
 | 11/12/26 | 20 mn | Liste des produits en stock |  |  |
-| 11/12/26 | 20 mn | Formulaire d'arrivage d'un produit | … | … |
-| 11/12/26 | … | … | … | … |
+| 11/12/26 | 20 mn | Formulaire d'arrivage d'un produit |  |  |
+| 11/12/26 | 60 mn | Implémentation du tri pour les listes |  | J'ai rarement fait une fonctionnalite de tri dans une application |
+| 11/12/26 | 20 mn | Modification des recherches pour avoir un delai de declenchement |  |  |
+| 11/12/26 | 50 mn | Ajout des filtres dans produits et stocks |  |  |
 | 11/12/26 | … | … | … | … |
 
 ---

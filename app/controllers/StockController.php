@@ -15,11 +15,23 @@ class StockController extends BaseController {
 
 		$searchValue = $this->app->request()->query->search ?? '';
 		$search = is_string($searchValue) ? trim($searchValue) : '';
-		$products = (new StockModel($this->app->db()))->getProductsInStock($search);
+		$sortValue = $this->app->request()->query->sort ?? 'name';
+		$directionValue = $this->app->request()->query->direction ?? 'asc';
+		$sort = is_string($sortValue) && in_array($sortValue, ['name', 'category', 'quantity', 'date'], true) ? $sortValue : 'name';
+		$direction = is_string($directionValue) && $directionValue === 'desc' ? 'desc' : 'asc';
+		$dateValue = $this->app->request()->query->date ?? '';
+		$dateFilter = is_string($dateValue) ? trim($dateValue) : '';
+		if ($dateFilter !== '' && (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $dateFilter, $matches) || !checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1]))) {
+			$dateFilter = '';
+		}
+		$products = (new StockModel($this->app->db()))->getProductsInStock($search, $sort, $direction, $dateFilter);
 
 		$this->renderStockPage('stocks/liste', [
 			'products' => $products,
-			'search' => $search
+			'search' => $search,
+			'sort' => $sort,
+			'direction' => $direction,
+			'dateFilter' => $dateFilter
 		]);
 	}
 

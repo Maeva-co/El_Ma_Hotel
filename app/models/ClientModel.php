@@ -25,7 +25,15 @@ class ClientModel {
 		return (int) $statement->fetchColumn();
 	}
 
-	public function paginate(int $page, int $perPage, string $search = ''): array {
+	public function paginate(int $page, int $perPage, string $search = '', string $sort = 'name', string $direction = 'asc'): array {
+		$allowedSorts = [
+			'name' => 'client.name COLLATE NOCASE',
+			'phone' => 'client.phone',
+			'reservations' => 'COUNT(reservation.id)'
+		];
+		$orderColumn = $allowedSorts[$sort] ?? $allowedSorts['name'];
+		$orderDirection = $direction === 'desc' ? 'DESC' : 'ASC';
+
 		$sql = 'SELECT client.id, client.name, client.phone, COUNT(reservation.id) AS reservation_count
 			FROM client
 			LEFT JOIN reservation ON reservation.client_id = client.id';
@@ -34,7 +42,7 @@ class ClientModel {
 			$sql .= ' WHERE client.name LIKE :search OR client.phone LIKE :search';
 			$params[':search'] = '%' . $search . '%';
 		}
-		$sql .= ' GROUP BY client.id ORDER BY client.name COLLATE NOCASE, client.id
+		$sql .= ' GROUP BY client.id ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', client.id
 			LIMIT :limit OFFSET :offset';
 
 		$statement = $this->db->prepare($sql);

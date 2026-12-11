@@ -15,15 +15,42 @@ class ProductController extends BaseController {
 		$user = $this->requireAccess(self::READ_ROLES);
 		if ($user === null) return;
 
-		$categories = (new CategoryModel($this->app->db()))->all();
+		$sortValue = $this->app->request()->query->sort ?? 'name';
+		$directionValue = $this->app->request()->query->direction ?? 'asc';
+		$sort = is_string($sortValue) && in_array($sortValue, ['name', 'price', 'category'], true) ? $sortValue : 'name';
+		$direction = is_string($directionValue) && $directionValue === 'desc' ? 'desc' : 'asc';
+		$searchValue = $this->app->request()->query->search ?? '';
+		$search = is_string($searchValue) ? trim($searchValue) : '';
+
+		$categoryValue = $this->app->request()->query->category_id ?? '';
+		$categoryId = filter_var($categoryValue, FILTER_VALIDATE_INT);
+		$categoryId = $categoryId !== false && $categoryId > 0 ? $categoryId : 0;
+
+		$categoryModel = new CategoryModel($this->app->db());
+		$categories = $categoryModel->all();
+		if ($categoryId > 0 && $categoryModel->find($categoryId) === null) {
+			$categoryId = 0;
+		}
+
 		$productsByCategory = [];
-		foreach ((new ProductModel($this->app->db()))->all() as $product) {
+		foreach ((new ProductModel($this->app->db()))->all($sort, $direction, $search, $categoryId) as $product) {
 			$productsByCategory[(int) $product['category_id']][] = $product;
+		}
+
+		if ($sort === 'category') {
+			usort($categories, static function (array $first, array $second) use ($direction): int {
+				$result = strcasecmp((string) $first['label'], (string) $second['label']);
+				return $direction === 'desc' ? -$result : $result;
+			});
 		}
 
 		$this->renderProductPage('produits/liste', [
 			'categories' => $categories,
 			'productsByCategory' => $productsByCategory,
+			'sort' => $sort,
+			'direction' => $direction,
+			'search' => $search,
+			'categoryFilter' => $categoryId,
 			'canWrite' => in_array($user['role'] ?? '', self::WRITE_ROLES, true)
 		]);
 	}

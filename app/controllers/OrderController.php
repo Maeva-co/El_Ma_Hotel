@@ -20,10 +20,20 @@ class OrderController extends BaseController {
 		if ($user === null) return;
 		$this->ensureOrderSchema();
 
+		$request = $this->app->request();
+		$sortValue = $request->query->sort ?? 'date';
+		$directionValue = $request->query->direction ?? 'desc';
+		$sort = is_string($sortValue) && in_array($sortValue, ['id', 'client', 'phone', 'lines', 'total', 'status', 'date'], true) ? $sortValue : 'date';
+		$direction = is_string($directionValue) && $directionValue === 'asc' ? 'asc' : 'desc';
+		$searchValue = $request->query->search ?? '';
+		$search = is_string($searchValue) ? trim($searchValue) : '';
+		$statusValue = $request->query->status ?? '';
+		$statusFilter = is_string($statusValue) && in_array($statusValue, ['draft', 'validated', 'delivered', 'cancelled'], true) ? $statusValue : '';
+
 		$model = new OrderModel($this->app->db());
 		$orders = in_array($user['role'], self::STAFF_ROLES, true)
-			? $model->allWithClient()
-			: $model->allByUserWithClient((int) $user['id']);
+			? $model->allWithClient($sort, $direction, $search, $statusFilter)
+			: $model->allByUserWithClient((int) $user['id'], $sort, $direction, $search, $statusFilter);
 
 		$this->renderPage('commandes', true, 'commandes/liste', [], [
 			'authUser' => $user,
@@ -32,8 +42,10 @@ class OrderController extends BaseController {
 			'total' => count($orders),
 			'page' => 1,
 			'totalPages' => 1,
-			'search' => '',
-			'statusFilter' => ''
+			'sort' => $sort,
+			'direction' => $direction,
+			'search' => $search,
+			'statusFilter' => $statusFilter
 		]);
 	}
 
