@@ -13,6 +13,7 @@ use flight\net\Router;
 use app\controllers\AuthController;
 use app\controllers\OrderController;
 use app\controllers\StockController;
+use app\controllers\DashboardController;
 
 /** 
  * @var Router $router 
@@ -47,7 +48,6 @@ $router->group('', function (Router $router) use ($app) {
 	}
 
 	$applicationPages = [
-		'/app/tableau-de-bord' => ['tableau-de-bord', ['Utilisateur', 'Gestionnaire', 'Administrateur'], 'tableau-de-bord/index'],
 		'/app/types-de-chambre' => ['types-de-chambre', ['Gestionnaire'], 'types-de-chambre/index'],
 		'/app/etages' => ['etages', ['Gestionnaire'], 'etages/index'],
 		'/app/statuts' => ['statuts', ['Gestionnaire'], 'statuts/index'],
@@ -135,4 +135,5 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/@id:[0-9]+/supprimer', [OrderController::class, 'delete']);
 		$router->post('/@id:[0-9]+/supprimer-definitivement', [OrderController::class, 'forceDelete']);
 	});
+	$router->get('/app/tableau-de-bord', [DashboardController::class, 'index']);
 }, [SecurityHeadersMiddleware::class]);

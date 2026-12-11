@@ -25,7 +25,6 @@ $titles = [
 ];
 [$title, $subtitle] = $titles[$page] ?? ['Espace de travail', 'Bienvenue dans votre espace El Ma Hotel.'];
 $common = [
-	['tableau-de-bord', 'Tableau de bord', 'bi-grid-1x2'],
 	['clients', 'Clients', 'bi-people'],
 	['produits', 'Produits', 'bi-bag']
 ];
@@ -40,7 +39,7 @@ $menus = [
 		['chambres', 'Chambres', 'bi-door-open'], ['commandes', 'Commandes', 'bi-receipt'],
 		['types-de-chambre', 'Types de chambre', 'bi-tags'], ['etages', 'Étages', 'bi-layers'], ['statuts', 'Statuts', 'bi-clipboard2-check'], ['mobilier', 'Mobilier', 'bi-lamp']
 	]),
-	'Administrateur' => array_merge($common, [
+	'Administrateur' => array_merge([['tableau-de-bord', 'Tableau de bord', 'bi-grid-1x2']], $common, [
 		['stocks', 'Stocks', 'bi-bag'],
 		['commandes', 'Commandes', 'bi-receipt'],
 		['utilisateurs', 'Utilisateurs', 'bi-person-gear'], ['roles-et-droits', 'Rôles et droits', 'bi-shield-lock']
@@ -105,5 +104,6 @@ $flashMessage = $flashMessage ?? null;
 	</div>
 	<script nonce="<?= $nonce ?>" src="/assets/js/search-debounce.js" defer></script>
 	<?php if ($page === 'nouvelle-commande'): ?><script nonce="<?= $nonce ?>" src="/assets/js/order-form.js" defer></script><?php endif; ?>
+	<?php if ($page === 'tableau-de-bord'): ?><script nonce="<?= $nonce ?>" src="/assets/js/dashboard-chart.js" defer></script><?php endif; ?>
 </body>
 </html>

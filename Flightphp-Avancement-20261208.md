@@ -44,7 +44,7 @@
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | En cours | … |
 | 5 | Suppression logique et suppression définitive | Terminé| 11/12/26 |
-| 6 | Tableau de bord | À faire | … |
+| 6 | Tableau de bord | Terminé | 11/12/26 |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -152,19 +152,26 @@ Les produits liés à des lignes de commande ne peuvent pas être supprimés dé
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 11/12/26 | ETU 2 |
+| Chiffre d'affaires | [x] | 11/12/26 | ETU 2 |
+| Commandes en attente | [x] | 11/12/26 | ETU 2 |
+| Choix de la période | [x] | 11/12/26 | ETU 2 |
+| Graphique d'évolution adapté à la donnée | [x] | 11/12/26 | ETU 2 |
+| Totaux identiques à ceux des listes | [x] | 11/12/26 | ETU 2 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Courbe canvas simple, adaptée à l'évolution quotidienne du chiffre d'affaires sans dépendance externe.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT DATE(created_at) AS period,
+       COALESCE(SUM(total_amount), 0) AS revenue
+FROM "order"
+WHERE deleted_at IS NULL
+AND status IN ('validated', 'delivered')
+AND DATE(created_at) BETWEEN :date_start AND :date_end
+GROUP BY DATE(created_at)
+ORDER BY period ASC;
 ```
 
 ---
@@ -274,6 +281,11 @@ Une ligne par séance de travail.
 | 11/12/26 | 20 mn | Adaptation des listes pour exclure les éléments supprimés |  |  |
 | 11/12/26 | 20 mn | Adaptation des recherches pour exclure les éléments supprimés |  |  |
 | 11/12/26 | 15 mn | Restriction de la suppression définitive aux administrateurs |  |  |
+| 11/12/26 | 15 mn | Commandes du jour |  |  |
+| 11/12/26 | 15 mn | Chiffres d'affaires par rapport aux commandes |  |  |
+| 11/12/26 | 15 mn | Commandes en attente |  |  |
+| 11/12/26 | 50 mn | Filtre par periode |  |  |
+| 11/12/26 | 40 mn | Graphique |  |  |
 | 11/12/26 | … | … | … | … |
 
 
