@@ -4,7 +4,7 @@ namespace app\models;
 
 use PDO;
 
-class OrderLine {
+class OrderLineModel {
 
 	private PDO $db;
 

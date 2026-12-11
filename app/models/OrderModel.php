@@ -4,7 +4,7 @@ namespace app\models;
 
 use PDO;
 
-class Order {
+class OrderModel {
 	private PDO $db;
 
 	public function __construct(PDO $db) {

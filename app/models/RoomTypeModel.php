@@ -4,7 +4,7 @@ namespace app\models;
 
 use PDO;
 
-class RoomType {
+class RoomTypeModel {
 
 	private PDO $db;
 

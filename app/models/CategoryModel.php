@@ -4,7 +4,7 @@ namespace app\models;
 
 use PDO;
 
-class Category {
+class CategoryModel {
 
 	private PDO $db;
 

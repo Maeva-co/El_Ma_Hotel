@@ -2,13 +2,13 @@
 
 namespace app\controllers;
 
-use app\models\Room;
-use app\models\RoomType;
+use app\models\RoomModel;
+use app\models\RoomTypeModel;
 
 class RoomController extends BaseController {
 
 	public function catalogue() {
-		$roomTypes = new RoomType($this->app->db());
+		$roomTypes = new RoomTypeModel($this->app->db());
 
 		$this->renderPublicPage('chambres', 'chambres/catalogue', [
 			'roomTypes' => $roomTypes->findPublicCatalog()
@@ -16,7 +16,7 @@ class RoomController extends BaseController {
 	}
 
 	public function show($id) {
-		$roomTypeModel = new RoomType($this->app->db());
+		$roomTypeModel = new RoomTypeModel($this->app->db());
 		$roomType = $roomTypeModel->findPublicById((int) $id);
 
 		if ($roomType === null) {
@@ -25,7 +25,7 @@ class RoomController extends BaseController {
 			return;
 		}
 
-		$roomModel = new Room($this->app->db());
+		$roomModel = new RoomModel($this->app->db());
 		$this->renderPublicPage('chambres-detail', 'chambres/fiche', [
 			'roomType' => $roomType,
 			'rooms' => $roomModel->findPublicByTypeId((int) $id),

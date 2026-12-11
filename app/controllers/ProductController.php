@@ -2,8 +2,8 @@
 
 namespace app\controllers;
 
-use app\models\Category;
-use app\models\Product;
+use app\models\CategoryModel;
+use app\models\ProductModel;
 use PDOException;
 
 class ProductController extends BaseController {
@@ -14,9 +14,9 @@ class ProductController extends BaseController {
 	public function index(): void {
 		if ($this->requireAccess(self::READ_ROLES) === null) return;
 
-		$categories = (new Category($this->app->db()))->all();
+		$categories = (new CategoryModel($this->app->db()))->all();
 		$productsByCategory = [];
-		foreach ((new Product($this->app->db()))->all() as $product) {
+		foreach ((new ProductModel($this->app->db()))->all() as $product) {
 			$productsByCategory[(int) $product['category_id']][] = $product;
 		}
 
@@ -30,13 +30,13 @@ class ProductController extends BaseController {
 		$id = (int) $id;
 		if ($this->requireAccess(self::READ_ROLES) === null) return;
 
-		$product = (new Product($this->app->db()))->find($id);
+		$product = (new ProductModel($this->app->db()))->find($id);
 		if ($product === null) {
 			$this->notFound();
 			return;
 		}
 
-		$this->renderProductPage('produits/detail', [
+		$this->renderProductPage('produits/produit-detail', [
 			'product' => $product,
 			'canWrite' => in_array($_SESSION['hotel_user']['role'] ?? '', self::WRITE_ROLES, true)
 		]);
@@ -68,7 +68,7 @@ class ProductController extends BaseController {
 		$id = (int) $id;
 		if ($this->requireAccess(self::WRITE_ROLES) === null) return;
 
-		$product = (new Product($this->app->db()))->find($id);
+		$product = (new ProductModel($this->app->db()))->find($id);
 		if ($product === null) {
 			$this->notFound();
 			return;
@@ -95,8 +95,8 @@ class ProductController extends BaseController {
 	}
 
 	private function save(?int $id): void {
-		$productModel = new Product($this->app->db());
-		$categoryModel = new Category($this->app->db());
+		$productModel = new ProductModel($this->app->db());
+		$categoryModel = new CategoryModel($this->app->db());
 		$old = [
 			'category_id' => trim($this->postValue('category_id')),
 			'name' => trim($this->postValue('name')),
@@ -154,9 +154,9 @@ class ProductController extends BaseController {
 	}
 
 	private function renderProductForm(?array $product, array $old, array $errors): void {
-		$this->renderProductPage('produits/formulaire', [
+		$this->renderProductPage('produits/produit-form', [
 			'product' => $product,
-			'categories' => (new Category($this->app->db()))->all(),
+			'categories' => (new CategoryModel($this->app->db()))->all(),
 			'old' => $old,
 			'errors' => $errors
 		]);

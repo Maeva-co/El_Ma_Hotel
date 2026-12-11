@@ -2,8 +2,8 @@
 
 namespace app\controllers;
 
-use app\models\Client;
-use app\models\Reservation;
+use app\models\ClientModel;
+use app\models\ReservationModel;
 
 class ReservationController extends BaseController {
 
@@ -31,7 +31,7 @@ class ReservationController extends BaseController {
 		if ($date !== '' && !$this->isValidDate($date)) $date = '';
 		$perPage = 10;
 
-		$model = new Reservation($this->app->db());
+		$model = new ReservationModel($this->app->db());
 		$total = $model->count([ 'search' => $search, 'date' => $date ]);
 		$totalPages = max(1, (int) ceil($total / $perPage));
 		$page = min($page, $totalPages);
@@ -60,8 +60,8 @@ class ReservationController extends BaseController {
 
 		$this->renderAppPage('nouvelle-reservation', 'reservations/nouvelle', [
 			'reservation' => null,
-			'rooms' => (new Reservation($this->app->db()))->availableRooms(),
-			'clients' => (new Client($this->app->db()))->all(),
+			'rooms' => (new ReservationModel($this->app->db()))->availableRooms(),
+			'clients' => (new ClientModel($this->app->db()))->all(),
 			'errors' => [],
 			'old' => $old
 		]);
@@ -89,7 +89,7 @@ class ReservationController extends BaseController {
 			return;
 		}
 
-		$model = new Reservation($this->app->db());
+		$model = new ReservationModel($this->app->db());
 		$reservation = $model->find($id);
 		if ($reservation === null) {
 			$this->app->response()->status(404);
@@ -100,7 +100,7 @@ class ReservationController extends BaseController {
 		$this->renderAppPage('nouvelle-reservation', 'reservations/nouvelle', [
 			'reservation' => $reservation,
 			'rooms' => $model->availableRooms($id),
-			'clients' => (new Client($this->app->db()))->all(),
+			'clients' => (new ClientModel($this->app->db()))->all(),
 			'errors' => [],
 			'old' => [
 				'client_id' => (string) $reservation['client_id'],
@@ -144,7 +144,7 @@ class ReservationController extends BaseController {
 		}
 
 		try {
-			(new Reservation($this->app->db()))->delete($id);
+			(new ReservationModel($this->app->db()))->delete($id);
 			$this->setFlash('success', 'La réservation a été annulée.');
 		} catch (\Throwable $exception) {
 			$this->setFlash('danger', 'Impossible d’annuler cette réservation.');
@@ -153,8 +153,8 @@ class ReservationController extends BaseController {
 	}
 
 	private function save(?int $id, array $user): void {
-		$model = new Reservation($this->app->db());
-		$clientModel = new Client($this->app->db());
+		$model = new ReservationModel($this->app->db());
+		$clientModel = new ClientModel($this->app->db());
 		$old = [
 			'client_id' => trim($this->postValue('client_id')),
 			'room_id' => trim($this->postValue('room_id')),

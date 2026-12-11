@@ -2,7 +2,7 @@
 
 namespace app\controllers;
 
-use app\models\Client;
+use app\models\ClientModel;
 use PDOException;
 
 class ClientController extends BaseController {
@@ -19,7 +19,7 @@ class ClientController extends BaseController {
 		$search = is_string($searchValue) ? trim($searchValue) : '';
 		$page = max(1, filter_var($pageValue, FILTER_VALIDATE_INT) ?: 1);
 		$perPage = 10;
-		$model = new Client($this->app->db());
+		$model = new ClientModel($this->app->db());
 		$total = $model->count($search);
 		$totalPages = max(1, (int) ceil($total / $perPage));
 		$page = min($page, $totalPages);
@@ -38,7 +38,7 @@ class ClientController extends BaseController {
 		$id = (int) $id;
 		if ($this->requireAccess(self::STAFF_ROLES) === null) return;
 
-		$model = new Client($this->app->db());
+		$model = new ClientModel($this->app->db());
 		$client = $model->find($id);
 		if ($client === null) {
 			$this->notFound();
@@ -76,7 +76,7 @@ class ClientController extends BaseController {
 		$id = (int) $id;
 		if ($this->requireAccess(self::STAFF_ROLES) === null) return;
 
-		$client = (new Client($this->app->db()))->find($id);
+		$client = (new ClientModel($this->app->db()))->find($id);
 		if ($client === null) {
 			$this->notFound();
 			return;
@@ -111,7 +111,7 @@ class ClientController extends BaseController {
 			return;
 		}
 
-		$model = new Client($this->app->db());
+		$model = new ClientModel($this->app->db());
 		if ($model->find($id) === null) {
 			$this->notFound();
 			return;
@@ -132,7 +132,7 @@ class ClientController extends BaseController {
 	}
 
 	private function save(?int $id): void {
-		$model = new Client($this->app->db());
+		$model = new ClientModel($this->app->db());
 		$old = [
 			'name' => trim($this->postValue('name')),
 			'phone' => trim($this->postValue('phone'))

@@ -4,7 +4,7 @@ namespace app\models;
 
 use PDO;
 
-class Reservation {
+class ReservationModel {
 
 	private PDO $db;
 

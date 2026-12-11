@@ -4,7 +4,7 @@ namespace app\models;
 
 use PDO;
 
-class Client {
+class ClientModel {
 
 	private PDO $db;
 

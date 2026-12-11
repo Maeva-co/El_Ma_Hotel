@@ -48,6 +48,8 @@ abstract class BaseController {
 			'clients/detail' => 'client-detail',
 			'clients/formulaire' => 'client-form',
 			'produits/liste' => 'produits',
+			'produits/produit-detail' => 'produit-detail',
+			'produits/produit-form' => 'produit-form',
 			'reservations/liste' => 'reservations',
 			'reservations/nouvelle' => 'reservation-form',
 			'chambres/liste' => 'chambres',

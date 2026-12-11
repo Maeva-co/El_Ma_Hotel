@@ -4,7 +4,7 @@ namespace app\models;
 
 use PDO;
 
-class Product {
+class ProductModel {
 
 	public const DEFAULT_IMAGE = 'serviette.jpg';
 
