@@ -43,7 +43,7 @@
 | 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
 | 4 | Formulaires complets | En cours | … |
-| 5 | Suppression logique et suppression définitive | En cours| … |
+| 5 | Suppression logique et suppression définitive | Terminé| 11/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
