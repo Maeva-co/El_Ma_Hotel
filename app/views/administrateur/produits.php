@@ -2,10 +2,18 @@
 $h = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $categories = $categories ?? [];
 $productsByCategory = $productsByCategory ?? [];
+$canWrite = $canWrite ?? false;
 $productCount = array_sum(array_map('count', $productsByCategory));
 ?>
 <section class="page-view page-view-products" data-page-view="produits">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
+		<?php if ($canWrite): ?>
+			<div class="d-flex justify-content-end mb-3">
+				<a class="btn btn-primary btn-sm px-3" href="/app/produits/nouveau">
+					<i class="bi bi-plus-lg me-1"></i>Nouveau produit
+				</a>
+			</div>
+		<?php endif; ?>
 		<?php if ($productCount === 0): ?>
 			<div class="surface-card empty-state">
 				<i class="bi bi-bag"></i>

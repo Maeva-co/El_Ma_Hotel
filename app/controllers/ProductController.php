@@ -12,7 +12,8 @@ class ProductController extends BaseController {
 	private const WRITE_ROLES = [ 'Gestionnaire', 'Administrateur' ];
 
 	public function index(): void {
-		if ($this->requireAccess(self::READ_ROLES) === null) return;
+		$user = $this->requireAccess(self::READ_ROLES);
+		if ($user === null) return;
 
 		$categories = (new CategoryModel($this->app->db()))->all();
 		$productsByCategory = [];
@@ -22,7 +23,8 @@ class ProductController extends BaseController {
 
 		$this->renderProductPage('produits/liste', [
 			'categories' => $categories,
-			'productsByCategory' => $productsByCategory
+			'productsByCategory' => $productsByCategory,
+			'canWrite' => in_array($user['role'] ?? '', self::WRITE_ROLES, true)
 		]);
 	}
 
