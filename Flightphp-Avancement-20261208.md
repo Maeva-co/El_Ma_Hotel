@@ -58,9 +58,9 @@
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 10/12/26 | ETU 2 |
 | Liste des produits avec leur catégorie | [x] | 10/12/26 | ETU 2 |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Détail d'un produit | [x] | 10/12/26 | ETU 2 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 10/12/26 | ETU 2 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 10/12/26 | ETU 2 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -253,7 +253,7 @@ Une ligne par séance de travail.
 | 10/12/26 | 20 mn | Liste des produits selon leurs catégories | | |
 | 10/12/26 | 17 mn | Détail des produits | | |
 | 10/12/26 | 15 mn | Création des produits | | |
-| 10/12/26 | 15 mn | Modification des produits | | |
+| 10/12/26 | 15 mn | Modification des produits | implémentation du stock | |
 | 10/12/26 | … | … | … | … |
 
 ---
