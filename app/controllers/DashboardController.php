@@ -12,11 +12,6 @@ class DashboardController extends BaseController {
 			$this->app->redirect('/connexion');
 			return;
 		}
-		if (($user['role'] ?? '') !== 'Administrateur') {
-			$this->app->response()->status(403);
-			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
-			return;
-		}
 
 		$request = $this->app->request();
 		$period = is_string($request->query->period ?? null) ? $request->query->period : 'month';

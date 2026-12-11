@@ -194,7 +194,7 @@ ORDER BY period ASC;
 - [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
 - [x] État « liste vide » avec consigne
-- [x] Aucune trace technique affichée à l'utilisateur
+- [ ] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
@@ -247,6 +247,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 3 | ChatGPT | Quelle serait la todo pour faire un tri sur une liste en FlightPHP | Application et tests | ajustement des bons noms de fichier, retirement de tout ce qui ne n'etait pas utile |
 | 3 | ChatGPT | C'est quoi une recherche avec delai de declenchement et comment on fait ca|  |  |
 | 3 | Copilot | Pourrais tu modifier les recherches dans les listes en rajoutant un delai de declenchement | Verification des fichiers touchees et du flux | Annulation des modifications inutiles |
+| 6 | ChatGPT | Guide moi pour faire le graphique d'evolution|  | Adaptation selon les erreurs |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
