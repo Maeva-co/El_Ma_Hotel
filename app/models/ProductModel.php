@@ -14,7 +14,7 @@ class ProductModel {
 		$this->db = $db;
 	}
 
-	public function all(string $sort = 'name', string $direction = 'asc'): array {
+	public function all(string $sort = 'name', string $direction = 'asc', string $search = ''): array {
 		$allowedSorts = [
 			'name' => 'product.name COLLATE NOCASE',
 			'price' => 'product.price',
@@ -23,13 +23,22 @@ class ProductModel {
 		$orderColumn = $allowedSorts[$sort] ?? $allowedSorts['name'];
 		$orderDirection = $direction === 'desc' ? 'DESC' : 'ASC';
 
+		$params = [];
 		$sql = 'SELECT product.id, product.category_id, product.name, product.description,
 				product.price, product.image, category.label AS category_label
 			FROM product
-			INNER JOIN category ON category.id = product.category_id
-			ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', product.id';
+			INNER JOIN category ON category.id = product.category_id';
+		if ($search !== '') {
+			$sql .= ' WHERE product.name LIKE :search
+				OR product.description LIKE :search
+				OR CAST(product.price AS TEXT) LIKE :search
+				OR category.label LIKE :search';
+			$params[':search'] = '%' . $search . '%';
+		}
+		$sql .= ' ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', product.id';
 
-		$statement = $this->db->query($sql);
+		$statement = $this->db->prepare($sql);
+		$statement->execute($params);
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}

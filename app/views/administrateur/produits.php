@@ -14,6 +14,13 @@ $productCount = array_sum(array_map('count', $productsByCategory));
 				</a>
 			</div>
 		<?php endif; ?>
+		<form class="toolbar mb-3" method="get" action="/app/produits">
+			<div class="toolbar-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="<?= $h($search ?? '') ?>" placeholder="Rechercher un produit, une catégorie ou un prix"></div>
+			<input type="hidden" name="sort" value="<?= $h($sort ?? 'name') ?>">
+			<input type="hidden" name="direction" value="<?= $h($direction ?? 'asc') ?>">
+			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Rechercher</button>
+			<?php if (($search ?? '') !== ''): ?><a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/produits">Réinitialiser</a><?php endif; ?>
+		</form>
 		<?php if ($productCount === 0): ?>
 			<div class="surface-card empty-state">
 				<i class="bi bi-bag"></i>

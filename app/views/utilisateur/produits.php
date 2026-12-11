@@ -8,7 +8,15 @@ $direction = $direction ?? 'asc';
 ?>
 <section class="page-view page-view-products" data-page-view="produits">
 	<div id="mainContent" class="page-view-content" aria-live="polite">
+		<form class="toolbar mb-3" method="get" action="/app/produits">
+			<div class="toolbar-search"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="<?= $h($search ?? '') ?>" placeholder="Rechercher un produit, une catégorie ou un prix"></div>
+			<input type="hidden" name="sort" value="<?= $h($sort) ?>">
+			<input type="hidden" name="direction" value="<?= $h($direction) ?>">
+			<button class="btn btn-outline-primary btn-sm px-3" type="submit">Rechercher</button>
+			<?php if (($search ?? '') !== ''): ?><a class="btn btn-link btn-sm text-muted text-decoration-none" href="/app/produits">Réinitialiser</a><?php endif; ?>
+		</form>
 		<form class="d-flex flex-wrap justify-content-end gap-2 mb-3" method="get" action="/app/produits">
+			<input type="hidden" name="search" value="<?= $h($search ?? '') ?>">
 			<label class="visually-hidden" for="productSort">Trier par</label>
 			<select class="form-select form-select-sm" id="productSort" name="sort">
 				<option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Nom</option>

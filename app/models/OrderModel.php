@@ -26,20 +26,30 @@ class OrderModel {
 		return ' ORDER BY ' . $orderColumn . ' ' . $orderDirection . ', "order".id DESC';
 	}
 
-	public function allWithClient(string $sort = 'date', string $direction = 'desc'): array {
+	public function allWithClient(string $sort = 'date', string $direction = 'desc', string $search = ''): array {
 		$sql = 'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
 				"order".total_amount, "order".created_at, "order".updated_at,
 				client.name AS client_name, client.phone AS client_phone,
 				COUNT(order_line.id) AS line_count
 			FROM "order"
 			INNER JOIN client ON client.id = "order".client_id
-			LEFT JOIN order_line ON order_line.order_id = "order".id
-			GROUP BY "order".id' . $this->orderClause($sort, $direction);
-		$statement = $this->db->query($sql);
+			LEFT JOIN order_line ON order_line.order_id = "order".id';
+		$params = [];
+		if ($search !== '') {
+			$sql .= ' WHERE (CAST("order".id AS TEXT) LIKE :search
+				OR client.name LIKE :search
+				OR client.phone LIKE :search
+				OR "order".status LIKE :search
+				OR "order".created_at LIKE :search)';
+			$params[':search'] = '%' . $search . '%';
+		}
+		$sql .= ' GROUP BY "order".id' . $this->orderClause($sort, $direction);
+		$statement = $this->db->prepare($sql);
+		$statement->execute($params);
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function allByUserWithClient(int $userId, string $sort = 'date', string $direction = 'desc'): array {
+	public function allByUserWithClient(int $userId, string $sort = 'date', string $direction = 'desc', string $search = ''): array {
 		$sql = 'SELECT "order".id, "order".client_id, "order".user_id, "order".status,
 				"order".total_amount, "order".created_at, "order".updated_at,
 				client.name AS client_name, client.phone AS client_phone,
@@ -47,10 +57,19 @@ class OrderModel {
 			FROM "order"
 			INNER JOIN client ON client.id = "order".client_id
 			LEFT JOIN order_line ON order_line.order_id = "order".id
-			WHERE "order".user_id = :userId
-			GROUP BY "order".id' . $this->orderClause($sort, $direction);
+			WHERE "order".user_id = :userId';
+		$params = [ ':userId' => $userId ];
+		if ($search !== '') {
+			$sql .= ' AND (CAST("order".id AS TEXT) LIKE :search
+				OR client.name LIKE :search
+				OR client.phone LIKE :search
+				OR "order".status LIKE :search
+				OR "order".created_at LIKE :search)';
+			$params[':search'] = '%' . $search . '%';
+		}
+		$sql .= ' GROUP BY "order".id' . $this->orderClause($sort, $direction);
 		$statement = $this->db->prepare($sql);
-		$statement->execute([':userId' => $userId]);
+		$statement->execute($params);
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
