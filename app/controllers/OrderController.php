@@ -13,7 +13,6 @@ class OrderController extends BaseController {
 
 	private const ALLOWED_ROLES = ['Utilisateur', 'Gestionnaire', 'Administrateur'];
 	private const STAFF_ROLES = ['Gestionnaire', 'Administrateur'];
-	private const ALLOWED_STATUSES = ['validated', 'delivered', 'cancelled'];
 	private const LINE_SLOTS = 8;
 
 	public function index(): void {
@@ -333,7 +332,8 @@ class OrderController extends BaseController {
 			'csrfToken' => $this->csrfToken(),
 			'order' => $order,
 			'lines' => (new OrderLineModel($this->app->db()))->findByOrderWithProduct($id),
-			'canEdit' => $this->canEditOrder($user, $order)
+			'canEdit' => $this->canEditOrder($user, $order),
+			'statusChanges' => $this->availableStatusChanges($user, $order)
 		]);
 	}
 
@@ -351,15 +351,11 @@ class OrderController extends BaseController {
 		$status = $this->postValue('status');
 		$orderModel = new OrderModel($this->app->db());
 		$order = $orderModel->find($id);
-		if ($order === null || !in_array($status, self::ALLOWED_STATUSES, true)) {
+		if ($order === null) {
 			$this->notFound();
 			return;
 		}
-		$isStaff = in_array($user['role'], self::STAFF_ROLES, true);
-		$isOwnerDraftCancellation = (int) $order['user_id'] === (int) $user['id']
-			&& $order['status'] === 'draft'
-			&& $status === 'cancelled';
-		if (!$isStaff && !$isOwnerDraftCancellation) {
+		if (!in_array($status, $this->availableStatusChanges($user, $order), true)) {
 			$this->app->response()->status(403);
 			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
 			return;
@@ -367,7 +363,7 @@ class OrderController extends BaseController {
 
 		$orderModel->updateStatus($id, $status);
 		$this->setFlash('success', 'Le statut de la commande a été mis à jour.');
-		$this->app->redirect('/app/commandes');
+		$this->app->redirect('/app/commandes/' . $id);
 	}
 
 	private function renderCreateForm(array $user, array $lines, array $old, array $errors, ?array $order = null): void {
@@ -406,6 +402,20 @@ class OrderController extends BaseController {
 		return $order['status'] === 'draft'
 			&& (in_array($user['role'], self::STAFF_ROLES, true)
 				|| (int) $order['user_id'] === (int) $user['id']);
+	}
+
+	private function availableStatusChanges(array $user, array $order): array {
+		if (in_array($user['role'], self::STAFF_ROLES, true)) {
+			return match ($order['status']) {
+				'draft' => ['validated', 'cancelled'],
+				'validated' => ['delivered', 'cancelled'],
+				default => []
+			};
+		}
+
+		return (int) $order['user_id'] === (int) $user['id'] && $order['status'] === 'draft'
+			? ['cancelled']
+			: [];
 	}
 
 	private function requireAccess(array $allowedRoles): ?array {
