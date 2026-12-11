@@ -33,14 +33,14 @@ $menus = [
 		['chambres', 'Chambres', 'bi-door-open'], ['commandes', 'Commandes', 'bi-receipt']
 	]),
 	'Gestionnaire' => array_merge($common, [
+		['stocks', 'Stocks', 'bi-bag'],
 		['reservations', 'Réservations', 'bi-calendar2-check'], ['nouvelle-reservation', 'Nouvelle réservation', 'bi-plus-circle'],
 		['chambres', 'Chambres', 'bi-door-open'], ['commandes', 'Commandes', 'bi-receipt'],
-		['types-de-chambre', 'Types de chambre', 'bi-tags'], ['etages', 'Étages', 'bi-layers'], ['statuts', 'Statuts', 'bi-clipboard2-check'], ['mobilier', 'Mobilier', 'bi-lamp'],
-		['stocks', 'Stocks', 'bi-bag']
+		['types-de-chambre', 'Types de chambre', 'bi-tags'], ['etages', 'Étages', 'bi-layers'], ['statuts', 'Statuts', 'bi-clipboard2-check'], ['mobilier', 'Mobilier', 'bi-lamp']
 	]),
 	'Administrateur' => array_merge($common, [
+		['stocks', 'Stocks', 'bi-bag'],
 		['utilisateurs', 'Utilisateurs', 'bi-person-gear'], ['roles-et-droits', 'Rôles et droits', 'bi-shield-lock'],
-		['stocks', 'Stocks', 'bi-bag']
 	])
 ];
 $menu = $menus[$role] ?? $common;
