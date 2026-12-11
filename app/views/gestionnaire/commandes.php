@@ -6,7 +6,7 @@ $totalPages = (int) ($totalPages ?? 1);
 $total = (int) ($total ?? 0);
 $perPage = (int) ($perPage ?? 10);
 $orders = $orders ?? [];
-$isManager = in_array($authUser['role'] ?? '', ['Utilisateur', 'Gestionnaire', 'Administrateur'], true);
+$isManager = in_array($authUser['role'] ?? '', ['Gestionnaire', 'Administrateur'], true);
 $currentUserId = (int) ($authUser['id'] ?? 0);
 $h = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
@@ -97,7 +97,7 @@ $statusBadges = [
 										</a>
 									<?php endif; ?>
 									<?php if ($canCancel): ?>
-										<form class="d-inline" method="post" action="/app/commandes/<?= (int) $order['id'] ?>/statut" data-confirm="Annuler cette commande ?">
+										<form class="d-inline" method="post" action="/app/commandes/<?= (int) $order['id'] ?>/modifier-statut" data-confirm="Annuler cette commande ?">
 											<input type="hidden" name="csrf_token" value="<?= $h($csrfToken) ?>">
 											<input type="hidden" name="status" value="cancelled">
 											<button class="action-button text-danger" title="Annuler la commande" type="submit">
