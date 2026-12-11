@@ -52,6 +52,7 @@ class OrderLineModel {
 			$data['quantity'],
 			$data['unit_price']
 		]);
+		$this->recalculateOrderTotal((int) $data['order_id']);
 
 		return (int) $this->db->lastInsertId();
 	}
@@ -67,6 +68,31 @@ class OrderLineModel {
 		if ($statement->rowCount() === 0) {
 			throw new \RuntimeException('Ligne de commande introuvable.');
 		}
+		$this->recalculateOrderTotal($orderId);
+	}
+
+	public function update(int $lineId, int $orderId, array $data): void {
+		$statement = $this->db->prepare(
+			'UPDATE order_line
+			SET product_id = ?, quantity = ?, unit_price = ?
+			WHERE id = ? AND order_id = ?'
+		);
+		$statement->execute([
+			$data['product_id'],
+			$data['quantity'],
+			$data['unit_price'],
+			$lineId,
+			$orderId
+		]);
+
+		if ($statement->rowCount() === 0) {
+			$existing = $this->db->prepare('SELECT id FROM order_line WHERE id = ? AND order_id = ?');
+			$existing->execute([ $lineId, $orderId ]);
+			if ($existing->fetchColumn() === false) {
+				throw new \RuntimeException('Ligne de commande introuvable.');
+			}
+		}
+		$this->recalculateOrderTotal($orderId);
 	}
 
 	public function deleteFromOrder(int $lineId, int $orderId): void {
@@ -78,5 +104,10 @@ class OrderLineModel {
 		if ($statement->rowCount() === 0) {
 			throw new \RuntimeException('Ligne de commande introuvable.');
 		}
+		$this->recalculateOrderTotal($orderId);
+	}
+
+	private function recalculateOrderTotal(int $orderId): void {
+		(new OrderModel($this->db))->recalculateTotal($orderId);
 	}
 }

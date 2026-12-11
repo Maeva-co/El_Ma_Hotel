@@ -13,7 +13,6 @@ class OrderController extends BaseController {
 
 	private const ALLOWED_ROLES = ['Utilisateur', 'Gestionnaire', 'Administrateur'];
 	private const STAFF_ROLES = ['Gestionnaire', 'Administrateur'];
-	private const ALLOWED_STATUSES = ['validated', 'delivered', 'cancelled'];
 	private const LINE_SLOTS = 8;
 
 	public function index(): void {
@@ -47,6 +46,37 @@ class OrderController extends BaseController {
 			'client_id' => '',
 			'lines' => $this->emptyLines(1)
 		], []);
+	}
+
+	public function editForm($id): void {
+		$user = $this->requireAccess(self::ALLOWED_ROLES);
+		if ($user === null) return;
+		$this->ensureOrderSchema();
+
+		$id = (int) $id;
+		$orderModel = new OrderModel($this->app->db());
+		$order = $orderModel->findWithClient($id);
+		if ($order === null) {
+			$this->notFound();
+			return;
+		}
+		if (!$this->canEditOrder($user, $order)) {
+			$this->app->response()->status(403);
+			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
+			return;
+		}
+
+		$lines = (new OrderLineModel($this->app->db()))->findByOrder($id);
+		$lines = array_map(static fn(array $line): array => [
+			'line_id' => $line['id'],
+			'product_id' => $line['product_id'],
+			'quantity' => $line['quantity']
+		], $lines);
+		if ($lines === []) $lines = $this->emptyLines(1);
+		$this->renderCreateForm($user, $this->trimEmptyLines($lines), [
+			'client_id' => $order['client_id'],
+			'lines' => $lines
+		], [], $order);
 	}
 
 	public function store(): void {
@@ -164,6 +194,121 @@ class OrderController extends BaseController {
 		$this->app->redirect('/app/commandes/' . $orderId);
 	}
 
+	public function update($id): void {
+		$user = $this->requireAccess(self::ALLOWED_ROLES);
+		if ($user === null) return;
+		$this->ensureOrderSchema();
+		$id = (int) $id;
+		$orderModel = new OrderModel($this->app->db());
+		$order = $orderModel->find($id);
+		if ($order === null) {
+			$this->notFound();
+			return;
+		}
+		if (!$this->canEditOrder($user, $order)) {
+			$this->app->response()->status(403);
+			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
+			return;
+		}
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/app/commandes/' . $id . '/modifier');
+			return;
+		}
+
+		$lineModel = new OrderLineModel($this->app->db());
+		$existingLines = $lineModel->findByOrder($id);
+		$existingById = [];
+		foreach ($existingLines as $existingLine) $existingById[(int) $existingLine['id']] = $existingLine;
+		$rawLines = $_POST['lines'] ?? [];
+		$rawLines = is_array($rawLines) ? array_slice($rawLines, 0, self::LINE_SLOTS) : [];
+		$oldLines = $this->emptyLines();
+		$lineItems = [];
+		$errors = [];
+		$seenLineIds = [];
+		$productModel = new ProductModel($this->app->db());
+
+		foreach ($oldLines as $index => $_) {
+			$postedLine = $rawLines[$index] ?? [];
+			if (!is_array($postedLine)) $postedLine = [];
+			$productRaw = $postedLine['product_id'] ?? '';
+			$quantityRaw = $postedLine['quantity'] ?? '';
+			$lineRaw = $postedLine['line_id'] ?? '';
+			$productValue = is_scalar($productRaw) ? trim((string) $productRaw) : '';
+			$quantityValue = is_scalar($quantityRaw) ? trim((string) $quantityRaw) : '';
+			$lineIdValue = is_scalar($lineRaw) ? trim((string) $lineRaw) : '';
+			$oldLines[$index] = ['line_id' => $lineIdValue, 'product_id' => $productValue, 'quantity' => $quantityValue];
+			if ($productValue === '' && $quantityValue === '') continue;
+
+			$lineId = $lineIdValue === '' ? null : filter_var($lineIdValue, FILTER_VALIDATE_INT);
+			if ($lineIdValue !== '' && ($lineId === false || !isset($existingById[(int) $lineId]) || isset($seenLineIds[(int) $lineId]))) {
+				$errors['lines.' . $index] = 'Cette ligne de commande est invalide.';
+				continue;
+			}
+			if ($lineId !== null) $seenLineIds[(int) $lineId] = true;
+			$productId = filter_var($productValue, FILTER_VALIDATE_INT);
+			$quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
+			if ($productId === false || $productId < 1) {
+				$errors['lines.' . $index] = 'Sélectionnez un produit pour cette ligne.';
+				continue;
+			}
+			if ($quantity === false || $quantity < 1 || $quantity > 9999) {
+				$errors['lines.' . $index] = 'La quantité doit être comprise entre 1 et 9 999.';
+				continue;
+			}
+			$product = $productModel->find((int) $productId);
+			if ($product === null) {
+				$errors['lines.' . $index] = 'Ce produit n’existe plus dans le catalogue.';
+				continue;
+			}
+			$lineItems[] = [
+				'line_id' => $lineId === null ? null : (int) $lineId,
+				'product_id' => (int) $productId,
+				'quantity' => (int) $quantity,
+				'unit_price' => $lineId !== null && (int) $existingById[(int) $lineId]['product_id'] === (int) $productId
+					? (float) $existingById[(int) $lineId]['unit_price']
+					: (float) $product['price']
+			];
+		}
+
+		if ($lineItems === []) $errors['lines'] = 'Une commande doit contenir au moins une ligne.';
+		if ($errors !== []) {
+			$displayLines = $this->trimEmptyLines($oldLines);
+			$this->renderCreateForm($user, $displayLines, ['client_id' => $order['client_id'], 'lines' => $displayLines], $errors, $order);
+			return;
+		}
+
+		$db = $this->app->db();
+		try {
+			$db->beginTransaction();
+			$keptIds = [];
+			foreach ($lineItems as $line) {
+				if ($line['line_id'] === null) {
+					$lineModel->create($line + ['order_id' => $id]);
+				} else {
+					$lineModel->update($line['line_id'], $id, $line);
+					$keptIds[] = $line['line_id'];
+				}
+			}
+			foreach ($existingLines as $existingLine) {
+				if (!in_array((int) $existingLine['id'], $keptIds, true)) {
+					$lineModel->deleteFromOrder((int) $existingLine['id'], $id);
+				}
+			}
+			$orderModel->recalculateTotal($id);
+			$db->commit();
+		} catch (Throwable $exception) {
+			if ($db->inTransaction()) $db->rollBack();
+			error_log('[OrderController::update] ' . $exception);
+			$this->setFlash('danger', 'La commande n’a pas pu être mise à jour. Aucune modification n’a été conservée.');
+			$this->app->redirect('/app/commandes/' . $id . '/modifier');
+			return;
+		}
+
+		$this->setFlash('success', 'Les lignes et le total de la commande ont été mis à jour.');
+		$this->app->redirect('/app/commandes/' . $id);
+	}
+
 	public function show($id): void {
 		$user = $this->requireAccess(self::ALLOWED_ROLES);
 		if ($user === null) return;
@@ -186,7 +331,9 @@ class OrderController extends BaseController {
 			'authUser' => $user,
 			'csrfToken' => $this->csrfToken(),
 			'order' => $order,
-			'lines' => (new OrderLineModel($this->app->db()))->findByOrderWithProduct($id)
+			'lines' => (new OrderLineModel($this->app->db()))->findByOrderWithProduct($id),
+			'canEdit' => $this->canEditOrder($user, $order),
+			'statusChanges' => $this->availableStatusChanges($user, $order)
 		]);
 	}
 
@@ -204,15 +351,11 @@ class OrderController extends BaseController {
 		$status = $this->postValue('status');
 		$orderModel = new OrderModel($this->app->db());
 		$order = $orderModel->find($id);
-		if ($order === null || !in_array($status, self::ALLOWED_STATUSES, true)) {
+		if ($order === null) {
 			$this->notFound();
 			return;
 		}
-		$isStaff = in_array($user['role'], self::STAFF_ROLES, true);
-		$isOwnerDraftCancellation = (int) $order['user_id'] === (int) $user['id']
-			&& $order['status'] === 'draft'
-			&& $status === 'cancelled';
-		if (!$isStaff && !$isOwnerDraftCancellation) {
+		if (!in_array($status, $this->availableStatusChanges($user, $order), true)) {
 			$this->app->response()->status(403);
 			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
 			return;
@@ -220,10 +363,10 @@ class OrderController extends BaseController {
 
 		$orderModel->updateStatus($id, $status);
 		$this->setFlash('success', 'Le statut de la commande a été mis à jour.');
-		$this->app->redirect('/app/commandes');
+		$this->app->redirect('/app/commandes/' . $id);
 	}
 
-	private function renderCreateForm(array $user, array $lines, array $old, array $errors): void {
+	private function renderCreateForm(array $user, array $lines, array $old, array $errors, ?array $order = null): void {
 		$this->renderPage('nouvelle-commande', true, 'commandes/creer', [], [
 			'authUser' => $user,
 			'csrfToken' => $this->csrfToken(),
@@ -231,7 +374,9 @@ class OrderController extends BaseController {
 			'products' => (new ProductModel($this->app->db()))->all(),
 			'lines' => $lines,
 			'old' => $old,
-			'errors' => $errors
+			'errors' => $errors,
+			'order' => $order,
+			'editing' => $order !== null
 		]);
 	}
 
@@ -251,6 +396,26 @@ class OrderController extends BaseController {
 	private function canViewOrder(array $user, array $order): bool {
 		return in_array($user['role'], self::STAFF_ROLES, true)
 			|| (int) $order['user_id'] === (int) $user['id'];
+	}
+
+	private function canEditOrder(array $user, array $order): bool {
+		return $order['status'] === 'draft'
+			&& (in_array($user['role'], self::STAFF_ROLES, true)
+				|| (int) $order['user_id'] === (int) $user['id']);
+	}
+
+	private function availableStatusChanges(array $user, array $order): array {
+		if (in_array($user['role'], self::STAFF_ROLES, true)) {
+			return match ($order['status']) {
+				'draft' => ['validated', 'cancelled'],
+				'validated' => ['delivered', 'cancelled'],
+				default => []
+			};
+		}
+
+		return (int) $order['user_id'] === (int) $user['id'] && $order['status'] === 'draft'
+			? ['cancelled']
+			: [];
 	}
 
 	private function requireAccess(array $allowedRoles): ?array {

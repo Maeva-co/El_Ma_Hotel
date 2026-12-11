@@ -79,19 +79,21 @@
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 11/12/26 | ETU 1 |
 | Création d'une commande avec plusieurs lignes | [x] | 11/12/26 | ETU 1 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [x] | 11/12/26 | ETU 1 |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 11/12/26 | ETU 1 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 11/12/26 | ETU 1 |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 11/12/26 | ETU 1 |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 11/12/26 | ETU 1 |
 | Annulation d'une commande par le gestionnaire | [x] | 11/12/26 | ETU 1 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total est calculé en additionnant quantité × prix unitaire pour chaque ligne de la commande.
+Il est recalculé après chaque ajout, modification ou suppression d’une ligne.
+Le prix unitaire est copié dans la ligne pour conserver le prix appliqué, même si le prix du produit change ensuite.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+ accès refusé
 
 ---
 

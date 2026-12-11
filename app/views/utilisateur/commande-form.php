@@ -5,10 +5,12 @@ $products = $products ?? [];
 $lines = $lines ?? [];
 $old = $old ?? ['client_id' => '', 'lines' => []];
 $errors = $errors ?? [];
+$editing = $editing ?? false;
+$orderId = (int) ($order['id'] ?? 0);
 ?>
 <section class="page-view page-view-order-form">
 	<?php if (isset($errors['form'])): ?><div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle me-2"></i><?= $h($errors['form']) ?></div><?php endif; ?>
-	<form class="surface-card reservation-form order-form" method="post" action="/app/commandes/nouvelle">
+	<form class="surface-card reservation-form order-form" method="post" action="<?= $editing ? '/app/commandes/' . $orderId . '/modifier' : '/app/commandes/nouvelle' ?>">
 		<input type="hidden" name="csrf_token" value="<?= $h($csrfToken) ?>">
 		<div class="section-heading"><h2>Informations de la commande</h2><span class="text-muted small">Les lignes sans produit sont ignorées.</span></div>
 		<div class="mb-4">
@@ -38,6 +40,7 @@ $errors = $errors ?? [];
 					<tr data-order-line>
 						<td class="text-muted" data-line-number><?= $index + 1 ?></td>
 						<td>
+							<input type="hidden" name="lines[<?= $index ?>][line_id]" value="<?= (int) ($line['line_id'] ?? 0) ?: '' ?>">
 							<select class="form-select <?= $lineError ? 'is-invalid' : '' ?>" name="lines[<?= $index ?>][product_id]" data-order-product aria-label="Produit de la ligne <?= $index + 1 ?>">
 								<option value="" data-price="">Choisir un produit</option>
 								<?php foreach ($products as $product): ?>
@@ -66,6 +69,6 @@ $errors = $errors ?? [];
 		</template>
 		<p class="form-text mt-2">Le total est calculé côté serveur à partir des prix du catalogue au moment de l’enregistrement.</p>
 		<div class="form-divider"></div>
-		<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary px-4" type="submit" <?= $clients === [] || $products === [] ? 'disabled' : '' ?>><i class="bi bi-check2 me-2"></i>Créer la commande</button><a class="btn btn-light border px-4" href="/app/commandes">Annuler</a></div>
+		<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary px-4" type="submit" <?= $clients === [] || $products === [] ? 'disabled' : '' ?>><i class="bi bi-check2 me-2"></i><?= $editing ? 'Enregistrer les modifications' : 'Créer la commande' ?></button><a class="btn btn-light border px-4" href="<?= $editing ? '/app/commandes/' . $orderId : '/app/commandes' ?>">Annuler</a></div>
 	</form>
 </section>

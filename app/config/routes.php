@@ -118,6 +118,8 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/nouvelle', [OrderController::class, 'createForm']);
 		$router->post('/nouvelle', [OrderController::class, 'store']);
 		$router->get('/@id:[0-9]+', [OrderController::class, 'show']);
+		$router->get('/@id:[0-9]+/modifier', [OrderController::class, 'editForm']);
+		$router->post('/@id:[0-9]+/modifier', [OrderController::class, 'update']);
 		$router->post('/@id:[0-9]+/modifier-statut', [OrderController::class, 'updateStatus']);
 	});
 }, [SecurityHeadersMiddleware::class]);
