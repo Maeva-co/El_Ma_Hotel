@@ -1,0 +1,345 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\ClientModel;
+use app\models\OrderLineModel;
+use app\models\OrderModel;
+use app\models\ProductModel;
+use PDO;
+use Throwable;
+
+class OrderController extends BaseController {
+
+	private const ALLOWED_ROLES = ['Utilisateur', 'Gestionnaire', 'Administrateur'];
+	private const STAFF_ROLES = ['Gestionnaire', 'Administrateur'];
+	private const ALLOWED_STATUSES = ['validated', 'delivered', 'cancelled'];
+	private const LINE_SLOTS = 8;
+
+	public function index(): void {
+		$user = $this->requireAccess(self::ALLOWED_ROLES);
+		if ($user === null) return;
+		$this->ensureOrderSchema();
+
+		$model = new OrderModel($this->app->db());
+		$orders = in_array($user['role'], self::STAFF_ROLES, true)
+			? $model->allWithClient()
+			: $model->allByUserWithClient((int) $user['id']);
+
+		$this->renderPage('commandes', true, 'commandes/liste', [], [
+			'authUser' => $user,
+			'csrfToken' => $this->csrfToken(),
+			'orders' => $orders,
+			'total' => count($orders),
+			'page' => 1,
+			'totalPages' => 1,
+			'search' => '',
+			'statusFilter' => ''
+		]);
+	}
+
+	public function createForm(): void {
+		$user = $this->requireAccess(self::ALLOWED_ROLES);
+		if ($user === null) return;
+		$this->ensureOrderSchema();
+
+		$this->renderCreateForm($user, $this->emptyLines(1), [
+			'client_id' => '',
+			'lines' => $this->emptyLines(1)
+		], []);
+	}
+
+	public function store(): void {
+		$user = $this->requireAccess(self::ALLOWED_ROLES);
+		if ($user === null) return;
+		$this->ensureOrderSchema();
+
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/app/commandes/nouvelle');
+			return;
+		}
+
+		$clientModel = new ClientModel($this->app->db());
+		$productModel = new ProductModel($this->app->db());
+		$clientValue = $this->postValue('client_id');
+		$clientId = filter_var($clientValue, FILTER_VALIDATE_INT);
+		$rawLines = $_POST['lines'] ?? [];
+		$rawLines = is_array($rawLines) ? array_slice($rawLines, 0, self::LINE_SLOTS) : [];
+		$oldLines = $this->emptyLines();
+		$errors = [];
+
+		if ($clientId === false || $clientId < 1 || $clientModel->find((int) $clientId) === null) {
+			$errors['client_id'] = 'Choisissez un client valide.';
+		}
+
+		$lineItems = [];
+		foreach ($oldLines as $index => $_) {
+			$postedLine = $rawLines[$index] ?? [];
+			if (!is_array($postedLine)) $postedLine = [];
+			$productRaw = $postedLine['product_id'] ?? '';
+			$quantityRaw = $postedLine['quantity'] ?? '';
+			$productValue = is_scalar($productRaw) ? trim((string) $productRaw) : '';
+			$quantityValue = is_scalar($quantityRaw) ? trim((string) $quantityRaw) : '';
+			$oldLines[$index] = ['product_id' => $productValue, 'quantity' => $quantityValue];
+			if ($productValue === '' && $quantityValue === '') continue;
+
+			$productId = filter_var($productValue, FILTER_VALIDATE_INT);
+			$quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
+			if ($productId === false || $productId < 1) {
+				$errors['lines.' . $index] = 'Sélectionnez un produit pour cette ligne.';
+				continue;
+			}
+			if ($quantity === false || $quantity < 1 || $quantity > 9999) {
+				$errors['lines.' . $index] = 'La quantité doit être comprise entre 1 et 9 999.';
+				continue;
+			}
+			$product = $productModel->find((int) $productId);
+			if ($product === null) {
+				$errors['lines.' . $index] = 'Ce produit n’existe plus dans le catalogue.';
+				continue;
+			}
+
+			$lineItems[] = [
+				'product_id' => (int) $productId,
+				'quantity' => (int) $quantity,
+				'unit_price' => (int) $product['price']
+			];
+		}
+
+		if ($lineItems === []) {
+			$errors['lines'] = 'Ajoutez au moins un produit à la commande.';
+		}
+
+		if ($errors !== []) {
+			$displayLines = $this->trimEmptyLines($oldLines);
+			$this->renderCreateForm($user, $displayLines, ['client_id' => $clientValue, 'lines' => $displayLines], $errors);
+			return;
+		}
+
+		$db = $this->app->db();
+		$transactionStage = 'démarrage de la transaction';
+		try {
+			$db->beginTransaction();
+			$orderModel = new OrderModel($db);
+			$lineModel = new OrderLineModel($db);
+			$transactionStage = 'création de la commande';
+			$orderId = $orderModel->create([
+				'client_id' => (int) $clientId,
+				'user_id' => (int) $user['id'],
+				'status' => 'draft',
+				'total_amount' => 0
+			]);
+
+			foreach ($lineItems as $lineIndex => $line) {
+				$transactionStage = 'création de la ligne ' . ($lineIndex + 1);
+				$lineModel->create($line + ['order_id' => $orderId]);
+			}
+			$transactionStage = 'calcul du total';
+			$orderModel->recalculateTotal($orderId);
+			$transactionStage = 'validation de la transaction';
+			$db->commit();
+		} catch (Throwable $exception) {
+			$errorReference = strtoupper(bin2hex(random_bytes(4)));
+			error_log('[OrderController::store][' . $errorReference . '][' . $transactionStage . '] ' . $exception);
+			if ($db->inTransaction()) {
+				try {
+					$db->rollBack();
+				} catch (Throwable $rollbackException) {
+					error_log('[OrderController::store][' . $errorReference . '] Rollback failed: ' . $rollbackException);
+				}
+			}
+			$displayLines = $this->trimEmptyLines($oldLines);
+			$formError = 'La commande n’a pas pu être enregistrée. Référence : ' . $errorReference . '.';
+			if (\Tracy\Debugger::$showBar === true) {
+				$formError .= ' Détail : ' . $exception->getMessage();
+			}
+			$this->renderCreateForm($user, $displayLines, ['client_id' => $clientValue, 'lines' => $displayLines], [
+				'form' => $formError
+			]);
+			return;
+		}
+
+		$this->setFlash('success', 'La commande a été créée avec ses lignes.');
+		$this->app->redirect('/app/commandes/' . $orderId);
+	}
+
+	public function show($id): void {
+		$user = $this->requireAccess(self::ALLOWED_ROLES);
+		if ($user === null) return;
+		$this->ensureOrderSchema();
+
+		$id = (int) $id;
+		$orderModel = new OrderModel($this->app->db());
+		$order = $orderModel->findWithClient($id);
+		if ($order === null) {
+			$this->notFound();
+			return;
+		}
+		if (!$this->canViewOrder($user, $order)) {
+			$this->app->response()->status(403);
+			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
+			return;
+		}
+
+		$this->renderPage('commandes', true, 'commandes/detail', [], [
+			'authUser' => $user,
+			'csrfToken' => $this->csrfToken(),
+			'order' => $order,
+			'lines' => (new OrderLineModel($this->app->db()))->findByOrderWithProduct($id)
+		]);
+	}
+
+	public function updateStatus($id): void {
+		$user = $this->requireAccess(self::ALLOWED_ROLES);
+		if ($user === null) return;
+		$this->ensureOrderSchema();
+		$id = (int) $id;
+
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/app/commandes');
+			return;
+		}
+		$status = $this->postValue('status');
+		$orderModel = new OrderModel($this->app->db());
+		$order = $orderModel->find($id);
+		if ($order === null || !in_array($status, self::ALLOWED_STATUSES, true)) {
+			$this->notFound();
+			return;
+		}
+		$isStaff = in_array($user['role'], self::STAFF_ROLES, true);
+		$isOwnerDraftCancellation = (int) $order['user_id'] === (int) $user['id']
+			&& $order['status'] === 'draft'
+			&& $status === 'cancelled';
+		if (!$isStaff && !$isOwnerDraftCancellation) {
+			$this->app->response()->status(403);
+			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
+			return;
+		}
+
+		$orderModel->updateStatus($id, $status);
+		$this->setFlash('success', 'Le statut de la commande a été mis à jour.');
+		$this->app->redirect('/app/commandes');
+	}
+
+	private function renderCreateForm(array $user, array $lines, array $old, array $errors): void {
+		$this->renderPage('nouvelle-commande', true, 'commandes/creer', [], [
+			'authUser' => $user,
+			'csrfToken' => $this->csrfToken(),
+			'clients' => (new ClientModel($this->app->db()))->all(),
+			'products' => (new ProductModel($this->app->db()))->all(),
+			'lines' => $lines,
+			'old' => $old,
+			'errors' => $errors
+		]);
+	}
+
+	private function emptyLines(int $count = self::LINE_SLOTS): array {
+		return array_fill(0, $count, ['product_id' => '', 'quantity' => '']);
+	}
+
+	private function trimEmptyLines(array $lines): array {
+		while (count($lines) > 1) {
+			$lastLine = end($lines);
+			if (($lastLine['product_id'] ?? '') !== '' || ($lastLine['quantity'] ?? '') !== '') break;
+			array_pop($lines);
+		}
+		return array_values($lines);
+	}
+
+	private function canViewOrder(array $user, array $order): bool {
+		return in_array($user['role'], self::STAFF_ROLES, true)
+			|| (int) $order['user_id'] === (int) $user['id'];
+	}
+
+	private function requireAccess(array $allowedRoles): ?array {
+		$user = $_SESSION['hotel_user'] ?? null;
+		if (!is_array($user)) {
+			$this->app->redirect('/connexion');
+			return null;
+		}
+
+		$userId = filter_var($user['id'] ?? null, FILTER_VALIDATE_INT);
+		if ($userId === false || $userId < 1) {
+			unset($_SESSION['hotel_user']);
+			$this->setFlash('danger', 'Votre session a expiré. Reconnectez-vous avant de continuer.');
+			$this->app->redirect('/connexion');
+			return null;
+		}
+
+		$statement = $this->app->db()->prepare(
+			'SELECT user.id, user.username, user.email, role.label AS role
+			FROM user INNER JOIN role ON role.id = user.role_id
+			WHERE user.id = ? LIMIT 1'
+		);
+		$statement->execute([(int) $userId]);
+		$databaseUser = $statement->fetch(PDO::FETCH_ASSOC);
+		if ($databaseUser === false) {
+			unset($_SESSION['hotel_user']);
+			$this->setFlash('danger', 'Votre compte n’existe plus dans la base. Reconnectez-vous.');
+			$this->app->redirect('/connexion');
+			return null;
+		}
+
+		$user = [
+			'id' => (int) $databaseUser['id'],
+			'username' => $databaseUser['username'],
+			'email' => $databaseUser['email'],
+			'role' => $databaseUser['role']
+		];
+		$_SESSION['hotel_user'] = $user;
+		if (!in_array($user['role'], $allowedRoles, true)) {
+			$this->app->response()->status(403);
+			$this->renderPublicPage('acces-refuse', 'erreurs/acces-refuse');
+			return null;
+		}
+		return $user;
+	}
+
+	private function hasValidCsrfToken(): bool {
+		$submitted = $this->postValue('csrf_token');
+		return isset($_SESSION['hotel_csrf']) && $submitted !== ''
+			&& hash_equals($_SESSION['hotel_csrf'], $submitted);
+	}
+
+	private function postValue(string $key): string {
+		return isset($_POST[$key]) && is_string($_POST[$key]) ? trim($_POST[$key]) : '';
+	}
+
+	private function setFlash(string $type, string $message): void {
+		$_SESSION['hotel_flash'] = ['type' => $type, 'message' => $message];
+	}
+
+	private function notFound(): void {
+		$this->app->response()->status(404);
+		$this->renderPublicPage('introuvable', 'erreurs/introuvable');
+	}
+
+	private function ensureOrderSchema(): void {
+		$db = $this->app->db();
+		$columns = $db->query('PRAGMA table_info("order")')->fetchAll(PDO::FETCH_ASSOC);
+		if ($columns === []) {
+			$sqlPath = dirname(__DIR__, 2) . '/database/order.sql';
+			$sql = (string) file_get_contents($sqlPath);
+			foreach (explode(';', $sql) as $statement) {
+				if (trim($statement) !== '') $db->exec($statement);
+			}
+			$columns = $db->query('PRAGMA table_info("order")')->fetchAll(PDO::FETCH_ASSOC);
+		}
+		$columnNames = array_column($columns, 'name');
+		if (!in_array('user_id', $columnNames, true)) {
+			$db->exec('ALTER TABLE "order" ADD COLUMN user_id INTEGER REFERENCES user(id)');
+		}
+		$lineTable = $db->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'order_line'")->fetchColumn();
+		if ($lineTable === false) {
+			$db->exec('CREATE TABLE order_line (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				order_id INTEGER NOT NULL REFERENCES "order"(id) ON DELETE CASCADE,
+				product_id INTEGER NOT NULL REFERENCES product(id),
+				quantity INTEGER NOT NULL CHECK (quantity > 0),
+				unit_price NUMERIC(10, 2) NOT NULL CHECK (unit_price >= 0)
+			)');
+		}
+	}
+}

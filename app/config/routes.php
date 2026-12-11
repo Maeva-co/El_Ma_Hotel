@@ -54,8 +54,7 @@ $router->group('', function (Router $router) use ($app) {
 		'/app/mobilier' => ['mobilier', ['Gestionnaire'], 'mobilier/index'],
 		'/app/utilisateurs' => ['utilisateurs', ['Administrateur'], 'utilisateurs/liste'],
 		'/app/roles-et-droits' => ['roles-et-droits', ['Administrateur'], 'roles-et-droits/index'],
-		'/app/mon-profil' => ['mon-profil', ['Utilisateur', 'Gestionnaire', 'Administrateur'], 'profil/index'],
-		'/app/commandes' => ['commandes', ['Utilisateur', 'Gestionnaire'], 'commandes/liste']
+		'/app/mon-profil' => ['mon-profil', ['Utilisateur', 'Gestionnaire', 'Administrateur'], 'profil/index']
 	];
 	$routeAccess = [];
 	foreach ($applicationPages as $route) {
@@ -123,6 +122,8 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('/app/commandes', function (Router $router) {
 		$router->get('', [OrderController::class, 'index']);
+		$router->get('/nouvelle', [OrderController::class, 'createForm']);
+		$router->post('/nouvelle', [OrderController::class, 'store']);
 		$router->get('/@id:[0-9]+', [OrderController::class, 'show']);
 		$router->post('/@id:[0-9]+/modifier-statut', [OrderController::class, 'updateStatus']);
 	});
