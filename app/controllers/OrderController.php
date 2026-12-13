@@ -107,9 +107,13 @@ class OrderController extends BaseController {
 		$clientValue = $this->postValue('client_id');
 		$clientId = filter_var($clientValue, FILTER_VALIDATE_INT);
 		$rawLines = $_POST['lines'] ?? [];
-		$rawLines = is_array($rawLines) ? array_slice($rawLines, 0, self::LINE_SLOTS) : [];
+		$rawLines = is_array($rawLines) ? $rawLines : [];
 		$oldLines = $this->emptyLines();
 		$errors = [];
+		if (count($rawLines) > self::LINE_SLOTS) {
+			$errors['lines'] = 'Une commande ne peut pas dépasser ' . self::LINE_SLOTS . ' lignes.';
+		}
+		$rawLines = array_slice($rawLines, 0, self::LINE_SLOTS);
 
 		if ($clientId === false || $clientId < 1 || $clientModel->find((int) $clientId) === null) {
 			$errors['client_id'] = 'Choisissez un client valide.';
@@ -129,16 +133,16 @@ class OrderController extends BaseController {
 			$productId = filter_var($productValue, FILTER_VALIDATE_INT);
 			$quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
 			if ($productId === false || $productId < 1) {
-				$errors['lines.' . $index] = 'Sélectionnez un produit pour cette ligne.';
+				$errors['lines.' . $index . '.product_id'] = 'Sélectionnez un produit pour cette ligne.';
 				continue;
 			}
 			if ($quantity === false || $quantity < 1 || $quantity > 9999) {
-				$errors['lines.' . $index] = 'La quantité doit être comprise entre 1 et 9 999.';
+				$errors['lines.' . $index . '.quantity'] = 'La quantité doit être comprise entre 1 et 9 999.';
 				continue;
 			}
 			$product = $productModel->find((int) $productId);
 			if ($product === null) {
-				$errors['lines.' . $index] = 'Ce produit n’existe plus dans le catalogue.';
+				$errors['lines.' . $index . '.product_id'] = 'Ce produit n’existe plus dans le catalogue.';
 				continue;
 			}
 
@@ -149,7 +153,7 @@ class OrderController extends BaseController {
 			];
 		}
 
-		if ($lineItems === []) {
+		if ($lineItems === [] && !isset($errors['lines'])) {
 			$errors['lines'] = 'Ajoutez au moins un produit à la commande.';
 		}
 
@@ -233,10 +237,14 @@ class OrderController extends BaseController {
 		$existingById = [];
 		foreach ($existingLines as $existingLine) $existingById[(int) $existingLine['id']] = $existingLine;
 		$rawLines = $_POST['lines'] ?? [];
-		$rawLines = is_array($rawLines) ? array_slice($rawLines, 0, self::LINE_SLOTS) : [];
+		$rawLines = is_array($rawLines) ? $rawLines : [];
 		$oldLines = $this->emptyLines();
 		$lineItems = [];
 		$errors = [];
+		if (count($rawLines) > self::LINE_SLOTS) {
+			$errors['lines'] = 'Une commande ne peut pas dépasser ' . self::LINE_SLOTS . ' lignes.';
+		}
+		$rawLines = array_slice($rawLines, 0, self::LINE_SLOTS);
 		$seenLineIds = [];
 		$productModel = new ProductModel($this->app->db());
 
@@ -254,23 +262,23 @@ class OrderController extends BaseController {
 
 			$lineId = $lineIdValue === '' ? null : filter_var($lineIdValue, FILTER_VALIDATE_INT);
 			if ($lineIdValue !== '' && ($lineId === false || !isset($existingById[(int) $lineId]) || isset($seenLineIds[(int) $lineId]))) {
-				$errors['lines.' . $index] = 'Cette ligne de commande est invalide.';
+				$errors['lines.' . $index . '.product_id'] = 'Cette ligne de commande est invalide.';
 				continue;
 			}
 			if ($lineId !== null) $seenLineIds[(int) $lineId] = true;
 			$productId = filter_var($productValue, FILTER_VALIDATE_INT);
 			$quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
 			if ($productId === false || $productId < 1) {
-				$errors['lines.' . $index] = 'Sélectionnez un produit pour cette ligne.';
+				$errors['lines.' . $index . '.product_id'] = 'Sélectionnez un produit pour cette ligne.';
 				continue;
 			}
 			if ($quantity === false || $quantity < 1 || $quantity > 9999) {
-				$errors['lines.' . $index] = 'La quantité doit être comprise entre 1 et 9 999.';
+				$errors['lines.' . $index . '.quantity'] = 'La quantité doit être comprise entre 1 et 9 999.';
 				continue;
 			}
 			$product = $productModel->find((int) $productId);
 			if ($product === null) {
-				$errors['lines.' . $index] = 'Ce produit n’existe plus dans le catalogue.';
+				$errors['lines.' . $index . '.product_id'] = 'Ce produit n’existe plus dans le catalogue.';
 				continue;
 			}
 			$lineItems[] = [
@@ -283,7 +291,7 @@ class OrderController extends BaseController {
 			];
 		}
 
-		if ($lineItems === []) $errors['lines'] = 'Une commande doit contenir au moins une ligne.';
+		if ($lineItems === [] && !isset($errors['lines'])) $errors['lines'] = 'Une commande doit contenir au moins une ligne.';
 		if ($errors !== []) {
 			$displayLines = $this->trimEmptyLines($oldLines);
 			$this->renderCreateForm($user, $displayLines, ['client_id' => $order['client_id'], 'lines' => $displayLines], $errors, $order);

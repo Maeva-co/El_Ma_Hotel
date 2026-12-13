@@ -67,6 +67,8 @@ $router->group('', function (Router $router) use ($app) {
 			(new FrontendController($app))->application($route[0], $route[2], $routeAccess);
 		});
 	}
+	$router->post('/app/mon-profil', [FrontendController::class, 'updateProfile']);
+	$router->post('/app/mon-profil/mot-de-passe', [FrontendController::class, 'changePassword']);
 	$router->get('/hello-world/@name', function ($name) {
 		echo '<h1>Hello world! Oh hey ' . $name . '!</h1>';
 	});

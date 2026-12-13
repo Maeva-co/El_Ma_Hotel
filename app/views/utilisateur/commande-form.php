@@ -31,7 +31,8 @@ $orderId = (int) ($order['id'] ?? 0);
 				<tbody>
 				<?php foreach ($lines as $index => $line): ?>
 					<?php
-					$lineError = $errors['lines.' . $index] ?? null;
+					$productError = $errors['lines.' . $index . '.product_id'] ?? null;
+					$quantityError = $errors['lines.' . $index . '.quantity'] ?? null;
 					$selectedPrice = null;
 					foreach ($products as $p) {
 						if ((string) ($line['product_id'] ?? '') === (string) $p['id']) { $selectedPrice = (float) $p['price']; break; }
@@ -41,16 +42,16 @@ $orderId = (int) ($order['id'] ?? 0);
 						<td class="text-muted" data-line-number><?= $index + 1 ?></td>
 						<td>
 							<input type="hidden" name="lines[<?= $index ?>][line_id]" value="<?= (int) ($line['line_id'] ?? 0) ?: '' ?>">
-							<select class="form-select <?= $lineError ? 'is-invalid' : '' ?>" name="lines[<?= $index ?>][product_id]" data-order-product aria-label="Produit de la ligne <?= $index + 1 ?>">
+							<select class="form-select <?= $productError ? 'is-invalid' : '' ?>" name="lines[<?= $index ?>][product_id]" data-order-product aria-label="Produit de la ligne <?= $index + 1 ?>">
 								<option value="" data-price="">Choisir un produit</option>
 								<?php foreach ($products as $product): ?>
 									<option value="<?= (int) $product['id'] ?>" data-price="<?= (float) $product['price'] ?>" <?= (string) ($line['product_id'] ?? '') === (string) $product['id'] ? 'selected' : '' ?>><?= $h($product['name']) ?></option>
 								<?php endforeach; ?>
 							</select>
-							<?php if ($lineError): ?><div class="invalid-feedback d-block"><?= $h($lineError) ?></div><?php endif; ?>
+							<?php if ($productError): ?><div class="invalid-feedback d-block"><?= $h($productError) ?></div><?php endif; ?>
 						</td>
 						<td class="text-nowrap text-muted" data-line-price><?= $selectedPrice !== null ? number_format($selectedPrice, 0, ',', ' ') . ' MGA' : '—' ?></td>
-						<td><input class="form-control order-quantity" type="number" min="1" max="9999" name="lines[<?= $index ?>][quantity]" value="<?= $h($line['quantity'] ?? '') ?>" aria-label="Quantité de la ligne <?= $index + 1 ?>" placeholder="1"></td>
+						<td><input class="form-control order-quantity <?= $quantityError ? 'is-invalid' : '' ?>" type="number" min="1" max="9999" name="lines[<?= $index ?>][quantity]" value="<?= $h($line['quantity'] ?? '') ?>" aria-label="Quantité de la ligne <?= $index + 1 ?>" placeholder="1"><?php if ($quantityError): ?><div class="invalid-feedback"><?= $h($quantityError) ?></div><?php endif; ?></td>
 						<td><button class="action-button text-danger" type="button" data-order-remove-line aria-label="Supprimer la ligne <?= $index + 1 ?>" title="Supprimer la ligne"><i class="bi bi-dash-circle"></i></button></td>
 					</tr>
 				<?php endforeach; ?>

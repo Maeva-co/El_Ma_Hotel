@@ -1,5 +1,6 @@
 <?php
 $page = htmlspecialchars($page ?? 'accueil', ENT_QUOTES, 'UTF-8');
+$nonce = htmlspecialchars($nonce ?? '', ENT_QUOTES, 'UTF-8');
 $view = $view ?? 'introuvable';
 $csrfToken = htmlspecialchars($csrfToken ?? '', ENT_QUOTES, 'UTF-8');
 $currentUser = $currentUser ?? null;
@@ -65,5 +66,6 @@ $flashType = is_array($flashMessage) && in_array($flashMessage['type'] ?? '', ['
 			<small>© <?= date('Y') ?> El Ma Hotel · Tous droits réservés</small>
 		</div>
 	</footer>
+	<script nonce="<?= $nonce ?>" src="/assets/js/prevent-double-submit.js" defer></script>
 </body>
 </html>

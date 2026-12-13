@@ -103,6 +103,7 @@ $flashMessage = $flashMessage ?? null;
 		</main>
 	</div>
 	<script nonce="<?= $nonce ?>" src="/assets/js/search-debounce.js" defer></script>
+	<script nonce="<?= $nonce ?>" src="/assets/js/prevent-double-submit.js" defer></script>
 	<?php if ($page === 'nouvelle-commande'): ?><script nonce="<?= $nonce ?>" src="/assets/js/order-form.js" defer></script><?php endif; ?>
 	<?php if ($page === 'tableau-de-bord'): ?><script nonce="<?= $nonce ?>" src="/assets/js/dashboard-chart.js" defer></script><?php endif; ?>
 </body>
