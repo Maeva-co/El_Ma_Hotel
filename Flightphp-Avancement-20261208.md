@@ -120,7 +120,7 @@ J'ai fait 21 lignes mais il y a a peine une seconde pendant la recherche.
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
+- [x] Message d'erreur affiché près du champ concerné
 - [ ] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [ ] Validation côté serveur au moins aussi stricte que côté client

@@ -129,16 +129,16 @@ class OrderController extends BaseController {
 			$productId = filter_var($productValue, FILTER_VALIDATE_INT);
 			$quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
 			if ($productId === false || $productId < 1) {
-				$errors['lines.' . $index] = 'Sélectionnez un produit pour cette ligne.';
+				$errors['lines.' . $index . '.product_id'] = 'Sélectionnez un produit pour cette ligne.';
 				continue;
 			}
 			if ($quantity === false || $quantity < 1 || $quantity > 9999) {
-				$errors['lines.' . $index] = 'La quantité doit être comprise entre 1 et 9 999.';
+				$errors['lines.' . $index . '.quantity'] = 'La quantité doit être comprise entre 1 et 9 999.';
 				continue;
 			}
 			$product = $productModel->find((int) $productId);
 			if ($product === null) {
-				$errors['lines.' . $index] = 'Ce produit n’existe plus dans le catalogue.';
+				$errors['lines.' . $index . '.product_id'] = 'Ce produit n’existe plus dans le catalogue.';
 				continue;
 			}
 
@@ -254,23 +254,23 @@ class OrderController extends BaseController {
 
 			$lineId = $lineIdValue === '' ? null : filter_var($lineIdValue, FILTER_VALIDATE_INT);
 			if ($lineIdValue !== '' && ($lineId === false || !isset($existingById[(int) $lineId]) || isset($seenLineIds[(int) $lineId]))) {
-				$errors['lines.' . $index] = 'Cette ligne de commande est invalide.';
+				$errors['lines.' . $index . '.product_id'] = 'Cette ligne de commande est invalide.';
 				continue;
 			}
 			if ($lineId !== null) $seenLineIds[(int) $lineId] = true;
 			$productId = filter_var($productValue, FILTER_VALIDATE_INT);
 			$quantity = filter_var($quantityValue, FILTER_VALIDATE_INT);
 			if ($productId === false || $productId < 1) {
-				$errors['lines.' . $index] = 'Sélectionnez un produit pour cette ligne.';
+				$errors['lines.' . $index . '.product_id'] = 'Sélectionnez un produit pour cette ligne.';
 				continue;
 			}
 			if ($quantity === false || $quantity < 1 || $quantity > 9999) {
-				$errors['lines.' . $index] = 'La quantité doit être comprise entre 1 et 9 999.';
+				$errors['lines.' . $index . '.quantity'] = 'La quantité doit être comprise entre 1 et 9 999.';
 				continue;
 			}
 			$product = $productModel->find((int) $productId);
 			if ($product === null) {
-				$errors['lines.' . $index] = 'Ce produit n’existe plus dans le catalogue.';
+				$errors['lines.' . $index . '.product_id'] = 'Ce produit n’existe plus dans le catalogue.';
 				continue;
 			}
 			$lineItems[] = [
