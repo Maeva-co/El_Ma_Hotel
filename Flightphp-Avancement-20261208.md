@@ -124,11 +124,18 @@ J'ai fait 21 lignes mais il y a a peine une seconde pendant la recherche.
 - [x] Saisie conservée après une erreur
 - [x] Protection contre le double envoi (bouton désactivé ou jeton)
 - [x] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Client (création et modification) | Nom et téléphone obligatoires ; 255 caractères maximum pour le nom et 20 pour le téléphone. | Nom : « Le nom du client est requis (255 caractères maximum). » Téléphone : « Le téléphone est requis (20 caractères maximum). » |
+| Produit (création et modification) | Nom obligatoire (255 caractères maximum) ; catégorie existante obligatoire ; prix entier supérieur ou égal à zéro ; description facultative. | « Le nom du produit est requis (255 caractères maximum). » ; « Choisissez une catégorie valide. » ; « Saisissez un prix entier positif ou nul. » |
+| Arrivage de stock | Produit existant obligatoire ; quantité entière strictement supérieure à zéro. | « Choisissez un produit valide. » ; « La quantité doit être un entier supérieur à zéro. » |
+| Réservation (création et modification) | Client existant et chambre disponible obligatoires ; date de début valide obligatoire ; date de fin facultative, valide et postérieure au début ; aucune réservation chevauchante pour la chambre. | Client : « Choisissez un client valide. » Chambre : « Choisissez une chambre valide. », « Cette chambre n’est pas disponible. » ou « Cette chambre est déjà réservée sur cette période. » Dates : « La date de début est invalide. », « La date de fin est invalide. » ou « La date de fin doit être postérieure à la date de début. » |
+| Commande (création et modification) | Client existant obligatoire ; au moins une ligne avec un produit existant ; maximum 8 lignes ; quantité entière de 1 à 9 999 par ligne. Les lignes entièrement vides sont ignorées. | « Choisissez un client valide. » ; « Ajoutez au moins un produit à la commande. » (ou « Une commande doit contenir au moins une ligne. » en modification) ; « Une commande ne peut pas dépasser 8 lignes. » ; erreurs de ligne : produit à sélectionner / produit introuvable / quantité de 1 à 9 999. |
+| Inscription | Nom obligatoire (255 caractères maximum) ; adresse e-mail valide ; mot de passe d’au moins 8 caractères ; confirmation identique ; nom ou e-mail unique. | Messages généraux : vérifier le nom et l’adresse e-mail ; mot de passe d’au moins 8 caractères ; mots de passe différents ; nom ou e-mail déjà utilisé. |
+| Connexion | Adresse e-mail et mot de passe obligatoires côté formulaire ; le serveur vérifie que les identifiants correspondent à un compte. | « Adresse e-mail ou mot de passe invalide. » |
+| Mot de passe oublié / nouveau mot de passe | Formulaires présents, mais récupération et réinitialisation non implémentées : l’envoi d’e-mail n’est pas configuré et aucun lien valide n’est accepté. | Message indiquant que l’envoi d’e-mails n’est pas configuré ; ou « Aucun lien de réinitialisation valide n’a été fourni. » |
 
 ---
 
