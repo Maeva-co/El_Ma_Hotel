@@ -188,11 +188,11 @@ ORDER BY period ASC;
 - [x] Modification du nom et de l'e-mail
 - [x] Changement de mot de passe avec saisie de l'ancien
 - [x] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** 
 
----
+Réussi (`php tests/profile-role-tampering.php`) ==> OK : le champ rôle est rejeté et le compte reste inchangé.
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
