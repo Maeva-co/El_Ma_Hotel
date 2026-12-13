@@ -172,6 +172,76 @@ class FrontendController extends BaseController {
 		$this->app->redirect('/nouveau-mot-de-passe');
 	}
 
+	public function updateProfile(): void {
+		$user = $_SESSION['hotel_user'] ?? null;
+		if (!is_array($user) || !in_array($user['role'] ?? '', [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ], true)) {
+			$this->app->redirect('/connexion');
+			return;
+		}
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/app/mon-profil');
+			return;
+		}
+
+		$old = [
+			'username' => trim($this->postValue('username')),
+			'email' => strtolower(trim($this->postValue('email')))
+		];
+		$errors = [];
+		if ($old['username'] === '' || mb_strlen($old['username']) > 255) {
+			$errors['username'] = 'Le nom est obligatoire (255 caractères maximum).';
+		}
+		if (filter_var($old['email'], FILTER_VALIDATE_EMAIL) === false || strlen($old['email']) > 255) {
+			$errors['email'] = 'Saisissez une adresse e-mail valide (255 caractères maximum).';
+		}
+
+		$userId = filter_var($user['id'] ?? null, FILTER_VALIDATE_INT);
+		if ($userId === false || $userId < 1) {
+			$this->app->response()->status(401);
+			$this->app->redirect('/connexion');
+			return;
+		}
+		if ($errors === []) {
+			$duplicate = $this->app->db()->prepare(
+				'SELECT id FROM user WHERE id <> ? AND (LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)) LIMIT 1'
+			);
+			$duplicate->execute([ $userId, $old['username'], $old['email'] ]);
+			if ($duplicate->fetchColumn() !== false) {
+				$errors['form'] = 'Ce nom ou cette adresse e-mail est déjà utilisé.';
+			}
+		}
+
+		if ($errors !== []) {
+			$this->renderProfileForm($user, $old, $errors);
+			return;
+		}
+
+		try {
+			$update = $this->app->db()->prepare('UPDATE user SET username = ?, email = ? WHERE id = ?');
+			$update->execute([ $old['username'], $old['email'], $userId ]);
+		} catch (\PDOException $exception) {
+			$this->renderProfileForm($user, $old, [ 'form' => 'Une erreur est survenue pendant la mise à jour du profil.' ]);
+			return;
+		}
+
+		$_SESSION['hotel_user']['username'] = $old['username'];
+		$_SESSION['hotel_user']['email'] = $old['email'];
+		$this->setFlash('success', 'Votre profil a été mis à jour.');
+		$this->app->redirect('/app/mon-profil');
+	}
+
+	private function renderProfileForm(array $user, array $old, array $errors): void {
+		$this->renderPage('mon-profil', true, 'profil/index', [
+			'mon-profil' => [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ]
+		], [
+			'authUser' => $user,
+			'csrfToken' => $this->csrfToken(),
+			'old' => $old,
+			'errors' => $errors
+		]);
+	}
+
 	public function dashboard() {
 		$this->app->redirect('/app/tableau-de-bord');
 	}
