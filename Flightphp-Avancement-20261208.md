@@ -122,7 +122,7 @@ J'ai fait 21 lignes mais il y a a peine une seconde pendant la recherche.
 
 - [x] Message d'erreur affiché près du champ concerné
 - [x] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
 - [ ] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
