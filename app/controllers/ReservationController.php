@@ -242,8 +242,13 @@ class ReservationController extends BaseController {
 				$this->setFlash('success', 'La réservation a été modifiée avec succès.');
 			}
 		} catch (\Throwable $exception) {
-			$this->setFlash('danger', 'Une erreur est survenue lors de l’enregistrement.');
-			$this->app->redirect($id === null ? '/app/reservations/nouvelle' : '/app/reservations/' . $id . '/modifier');
+			$this->renderAppPage('nouvelle-reservation', 'reservations/nouvelle', [
+				'reservation' => $id !== null ? $model->find($id) : null,
+				'rooms' => $model->availableRooms($id),
+				'clients' => $clientModel->all(),
+				'errors' => [ 'form' => 'Une erreur est survenue lors de l’enregistrement.' ],
+				'old' => $old
+			]);
 			return;
 		}
 		$this->app->redirect('/app/reservations');
