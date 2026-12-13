@@ -183,6 +183,13 @@ class FrontendController extends BaseController {
 			$this->app->redirect('/app/mon-profil');
 			return;
 		}
+		if ($this->hasRoleInput()) {
+			$this->renderProfileForm($user, [
+				'username' => $user['username'],
+				'email' => $user['email']
+			], [ 'form' => 'Le rôle ne peut pas être modifié depuis le profil.' ]);
+			return;
+		}
 
 		$old = [
 			'username' => trim($this->postValue('username')),
@@ -251,6 +258,13 @@ class FrontendController extends BaseController {
 		if (!$this->hasValidCsrfToken()) {
 			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
 			$this->app->redirect('/app/mon-profil');
+			return;
+		}
+		if ($this->hasRoleInput()) {
+			$this->renderProfileForm($user, [
+				'username' => $user['username'],
+				'email' => $user['email']
+			], [ 'form' => 'Le rôle ne peut pas être modifié depuis le profil.' ]);
 			return;
 		}
 
@@ -328,6 +342,10 @@ class FrontendController extends BaseController {
 		return isset($_SESSION['hotel_csrf'])
 			&& $submitted !== ''
 			&& hash_equals($_SESSION['hotel_csrf'], $submitted);
+	}
+
+	private function hasRoleInput(): bool {
+		return array_key_exists('role', $_POST) || array_key_exists('role_id', $_POST);
 	}
 
 	private function postValue($key) {
