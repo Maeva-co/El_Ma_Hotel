@@ -242,6 +242,65 @@ class FrontendController extends BaseController {
 		]);
 	}
 
+	public function changePassword(): void {
+		$user = $_SESSION['hotel_user'] ?? null;
+		if (!is_array($user) || !in_array($user['role'] ?? '', [ 'Utilisateur', 'Gestionnaire', 'Administrateur' ], true)) {
+			$this->app->redirect('/connexion');
+			return;
+		}
+		if (!$this->hasValidCsrfToken()) {
+			$this->setFlash('danger', 'Votre session a expiré. Réessayez.');
+			$this->app->redirect('/app/mon-profil');
+			return;
+		}
+
+		$userId = filter_var($user['id'] ?? null, FILTER_VALIDATE_INT);
+		$currentPassword = $this->postValue('current_password');
+		$newPassword = $this->postValue('new_password');
+		$passwordConfirm = $this->postValue('password_confirm');
+		$errors = [];
+		if ($userId === false || $userId < 1) {
+			$this->app->response()->status(401);
+			$this->app->redirect('/connexion');
+			return;
+		}
+
+		$statement = $this->app->db()->prepare('SELECT password FROM user WHERE id = ? LIMIT 1');
+		$statement->execute([ $userId ]);
+		$passwordHash = $statement->fetchColumn();
+		if ($passwordHash === false || !password_verify($currentPassword, (string) $passwordHash)) {
+			$errors['current_password'] = 'Le mot de passe actuel est incorrect.';
+		}
+		if (strlen($newPassword) < 8) {
+			$errors['new_password'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+		}
+		if ($newPassword !== $passwordConfirm) {
+			$errors['password_confirm'] = 'Les mots de passe ne correspondent pas.';
+		}
+
+		if ($errors !== []) {
+			$this->renderProfileForm($user, [
+				'username' => $user['username'],
+				'email' => $user['email']
+			], $errors);
+			return;
+		}
+
+		try {
+			$update = $this->app->db()->prepare('UPDATE user SET password = ? WHERE id = ?');
+			$update->execute([ password_hash($newPassword, PASSWORD_DEFAULT), $userId ]);
+		} catch (\PDOException $exception) {
+			$this->renderProfileForm($user, [
+				'username' => $user['username'],
+				'email' => $user['email']
+			], [ 'password_form' => 'Une erreur est survenue pendant le changement de mot de passe.' ]);
+			return;
+		}
+
+		$this->setFlash('success', 'Votre mot de passe a été modifié.');
+		$this->app->redirect('/app/mon-profil');
+	}
+
 	public function dashboard() {
 		$this->app->redirect('/app/tableau-de-bord');
 	}
