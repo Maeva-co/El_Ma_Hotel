@@ -42,10 +42,10 @@
 | 1 | Produits et catégories | Terminé | 11/12/26 |
 | 2 | Commandes et lignes de commande | Terminé | 11/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 11/12/26 |
-| 4 | Formulaires complets | En cours | … |
+| 4 | Formulaires complets | Terminé | 13/12/26 |
 | 5 | Suppression logique et suppression définitive | Terminé| 11/12/26 |
 | 6 | Tableau de bord | Terminé | 11/12/26 |
-| 7 | Profil et paramètres | À faire | … |
+| 7 | Profil et paramètres | Terminé | 13/12/26 |
 | 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
