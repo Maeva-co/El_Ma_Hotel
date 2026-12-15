@@ -6,6 +6,7 @@
  */
 $ds = DIRECTORY_SEPARATOR;
 require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php');
+require(__DIR__. $ds . '..' . $ds . 'index.php');
 
 session_name('el_ma_hotel_session');
 session_set_cookie_params([

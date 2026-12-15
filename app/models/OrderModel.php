@@ -176,4 +176,11 @@ class OrderModel {
 		$statement->execute([ $id ]);
 		if ($statement->rowCount() !== 1) throw new \RuntimeException('Commande introuvable.');
 	}
+
+	public static function lister(): array
+    {
+        $pdo = Flight::db();
+        return $pdo->query('SELECT * FROM order ORDER BY id')
+                   ->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
