@@ -28,8 +28,19 @@ class FrontendController extends BaseController {
 		$user = $statement->fetch(\PDO::FETCH_ASSOC);
 
 		if ($user === false || !password_verify($password, $user['password'])) {
-			$this->setFlash('danger', 'Adresse e-mail ou mot de passe invalide.');
-			$this->app->redirect('/connexion');
+			$this->app->render('layouts/public', [
+				'page' => 'connexion',
+				'view' => 'authentification/connexion',
+				'viewPath' => dirname(__DIR__) . '/views/pages/authentification/connexion.php',
+				'nonce' => $this->app->get('csp_nonce'),
+				'csrfToken' => $this->csrfToken(),
+				'currentUser' => $_SESSION['hotel_user'] ?? null,
+				'flashMessage' => [
+					'type' => 'danger',
+					'message' => 'Adresse e-mail ou mot de passe invalide.'
+				],
+				'email' => $email
+			]);
 			return;
 		}
 
@@ -86,18 +97,27 @@ class FrontendController extends BaseController {
 		$passwordConfirm = $this->postValue('password_confirm');
 
 		if ($username === '' || strlen($username) > 255 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			$this->setFlash('danger', 'Vérifiez votre nom d’utilisateur et votre adresse e-mail.');
-			$this->app->redirect('/inscription');
-			return;
+			$error = 'Vérifiez votre nom d’utilisateur et votre adresse e-mail.';
+		} elseif (strlen($password) < 8) {
+			$error = 'Le mot de passe doit contenir au moins 8 caractères.';
+		} elseif ($password !== $passwordConfirm) {
+			$error = 'Les mots de passe ne correspondent pas.';
+		} else {
+			$error = null;
 		}
-		if (strlen($password) < 8) {
-			$this->setFlash('danger', 'Le mot de passe doit contenir au moins 8 caractères.');
-			$this->app->redirect('/inscription');
-			return;
-		}
-		if ($password !== $passwordConfirm) {
-			$this->setFlash('danger', 'Les mots de passe ne correspondent pas.');
-			$this->app->redirect('/inscription');
+
+		if ($error !== null) {
+			$this->app->render('layouts/public', [
+				'page' => 'inscription',
+				'view' => 'authentification/inscription',
+				'viewPath' => dirname(__DIR__) . '/views/pages/authentification/inscription.php',
+				'nonce' => $this->app->get('csp_nonce'),
+				'csrfToken' => $this->csrfToken(),
+				'currentUser' => $_SESSION['hotel_user'] ?? null,
+				'flashMessage' => [ 'type' => 'danger', 'message' => $error ],
+				'username' => $username,
+				'email' => $email
+			]);
 			return;
 		}
 
@@ -108,8 +128,17 @@ class FrontendController extends BaseController {
 		);
 		$duplicate->execute([ $username, $email ]);
 		if ($duplicate->fetch(\PDO::FETCH_ASSOC) !== false) {
-			$this->setFlash('danger', 'Ce nom d’utilisateur ou cette adresse e-mail est déjà utilisé.');
-			$this->app->redirect('/inscription');
+			$this->app->render('layouts/public', [
+				'page' => 'inscription',
+				'view' => 'authentification/inscription',
+				'viewPath' => dirname(__DIR__) . '/views/pages/authentification/inscription.php',
+				'nonce' => $this->app->get('csp_nonce'),
+				'csrfToken' => $this->csrfToken(),
+				'currentUser' => $_SESSION['hotel_user'] ?? null,
+				'flashMessage' => [ 'type' => 'danger', 'message' => 'Ce nom d’utilisateur ou cette adresse e-mail est déjà utilisé.' ],
+				'username' => $username,
+				'email' => $email
+			]);
 			return;
 		}
 

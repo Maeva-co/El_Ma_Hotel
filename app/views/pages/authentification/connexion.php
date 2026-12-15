@@ -7,7 +7,7 @@
 			<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 			<div class="mb-3">
 				<label class="form-label" for="loginEmail">Adresse e-mail</label>
-				<input class="form-control" id="loginEmail" type="email" name="email" required placeholder="nom@elmahotel.ma">
+				<input class="form-control" id="loginEmail" type="email" name="email" value="<?= htmlspecialchars($email ?? '', ENT_QUOTES, 'UTF-8') ?>" required placeholder="nom@elmahotel.ma">
 			</div>
 			<div class="mb-3">
 				<div class="d-flex justify-content-between">
